@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#131314" id="metaTheme">
 <title>时格 ChronoGrid · 计划库</title>
-<meta name="description" content="纵向日期 · 横向时间的长周期计划表：一次规划数月，批量统一到多天，任意年份，跟随系统深浅色，一键导出 PDF。">
+<meta name="description" content="纵向日期 · 横向时间的长周期计划表：一次规划数月，批量统一到多天，任意年份，跟随系统深浅色，一键导出 PDF / Word / Excel。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131314'/%3E%3Crect x='5' y='6' width='22' height='4' rx='2' fill='%234285F4'/%3E%3Crect x='5' y='14' width='14' height='4' rx='2' fill='%23EA4335'/%3E%3Crect x='5' y='22' width='18' height='4' rx='2' fill='%23FBBC04'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -546,16 +546,7 @@ body.sheet-open #sheetScrim{opacity:1;pointer-events:auto}
 body.selecting #fab,body.sheet-open #fab{display:none!important}
 .pdfsheet,.pdfsheet *{box-sizing:border-box;margin:0}
 .pdfsheet{width:1123px;height:794px;background:#FFFFFF;color:#202124;font-family:'Noto Sans SC',Roboto,Arial,sans-serif;padding:26px 28px 20px;position:relative;overflow:hidden}
-.ps-head{display:flex;align-items:flex-start;gap:12px;height:48px}
-.ps-logo{position:relative;width:26px;height:26px;flex:none;margin-top:2px}
-.ps-logo span{position:absolute;border-radius:2px}
-.ps-brand{font-size:9.5px;color:#5F6368;letter-spacing:1px}
-.ps-title{font-size:17px;font-weight:700;color:#202124;line-height:1.3}
-.ps-sub{font-size:10px;color:#5F6368;margin-top:2px}
-.ps-meta{margin-left:auto;text-align:right}
-.ps-meta b{display:block;font-size:11.5px;font-weight:500;color:#202124}
-.ps-meta span{font-size:9px;color:#5F6368}
-.ps-rule{height:2px;background:#202124;border-radius:1px}
+.ps-planname{font-size:18px;font-weight:700;color:#000000;line-height:1.3;margin:0 0 12px}
 .ps-ruler{display:flex;height:20px;border-bottom:1px solid #BDC1C6}
 .ps-corner{width:78px;flex:none;font-size:8.5px;color:#5F6368;display:flex;align-items:center;padding-left:2px}
 .ps-hours{flex:1;position:relative}
@@ -884,6 +875,8 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
   <div class="mhead" id="moreMenuHead">本计划</div>
   <button id="miBatch"><i data-ic="repeat"></i>批量应用到多天…</button>
   <div class="sep"></div>
+  <button id="miWord"><i data-ic="download"></i>导出本计划（Word）</button>
+  <button id="miExcel"><i data-ic="download"></i>导出本计划（Excel）</button>
   <button id="miIcs"><i data-ic="event"></i>导出本计划（.ics）</button>
   <button id="miJsonPlan"><i data-ic="download"></i>导出本计划（.json）</button>
   <div class="sep"></div>
@@ -910,6 +903,8 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
   <button id="cmRename"><i data-ic="edit"></i>重命名与颜色</button>
   <button id="cmDup"><i data-ic="copy"></i>复制计划</button>
   <button id="cmPdf"><i data-ic="pdf"></i>导出 PDF</button>
+  <button id="cmWord"><i data-ic="download"></i>导出 Word</button>
+  <button id="cmExcel"><i data-ic="download"></i>导出 Excel</button>
   <div class="sep"></div>
   <button id="cmUp"><i data-ic="up"></i>上移</button>
   <button id="cmDown"><i data-ic="down"></i>下移</button>
@@ -2523,6 +2518,8 @@ function bind(){
   on('cmRename','click',()=>{closeMenus();openPlanDlg(cardMenuId)});
   on('cmDup','click',()=>{closeMenus();duplicatePlan(cardMenuId)});
   on('cmPdf','click',()=>{closeMenus();const p=app.plans.find(x=>x.id===cardMenuId);if(p)exportPDF(p)});
+  on('cmWord','click',()=>{closeMenus();const p=app.plans.find(x=>x.id===cardMenuId);if(p)exportWord(p)});
+  on('cmExcel','click',()=>{closeMenus();const p=app.plans.find(x=>x.id===cardMenuId);if(p)exportExcel(p)});
   on('cmUp','click',()=>{closeMenus();movePlan(cardMenuId,-1)});
   on('cmDown','click',()=>{closeMenus();movePlan(cardMenuId,1)});
   on('cmDelete','click',()=>{closeMenus();const p=app.plans.find(x=>x.id===cardMenuId);if(!p)return;showConfirm({title:`删除「${p.name}」？`,body:`该计划的 ${p.events.length} 项日程会一并删除，可在提示条中撤销。`,okLabel:'删除',fn:()=>deletePlans([p.id])})});
@@ -2735,6 +2732,8 @@ function bind(){
   });
   $$('.dlg').forEach(d=>d.querySelector('.dlg-scrim').addEventListener('click',closeDlg));
   on('btnMore','click',e=>{e.stopPropagation();closeMenus();el('moreMenuHead').textContent=plan?plan.name:'本计划';placeMenu('moreMenu',e.currentTarget)});
+  on('miWord','click',()=>{closeMenus();exportWord()});
+  on('miExcel','click',()=>{closeMenus();exportExcel()});
   on('miIcs','click',()=>{closeMenus();exportICS()});
   on('miJsonPlan','click',()=>{closeMenus();exportJSONPlan()});
   on('miJsonAll','click',()=>{closeMenus();exportJSONAll()});
@@ -2908,6 +2907,112 @@ function exportJSONPlan(){
   dl(`${safeName(plan.name)}.json`,JSON.stringify({app:'chronogrid',version:1,plan},null,2),'application/json');
   snack('本计划已导出（.json）');
 }
+/* ---- Word / Excel 导出：纯前端生成原生 .docx / .xlsx，零依赖、可离线 ---- */
+const xmlEsc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files){
+  const enc=new TextEncoder(),parts=[],central=[];let offset=0;
+  const now=new Date();
+  const dt=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1))&0xFFFF;
+  const dd=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate())&0xFFFF;
+  files.forEach(f=>{
+    const name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);
+    lh.setUint16(10,dt,true);lh.setUint16(12,dd,true);lh.setUint32(14,crc,true);
+    lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,name.length,true);lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer),name,data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);
+    ch.setUint16(12,dt,true);ch.setUint16(14,dd,true);ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);
+    ch.setUint16(28,name.length,true);ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer),name);
+    offset+=30+name.length+data.length;
+  });
+  const cenSize=central.reduce((s,x)=>s+x.length,0);
+  const eo=new DataView(new ArrayBuffer(22));
+  eo.setUint32(0,0x06054b50,true);eo.setUint16(8,files.length,true);eo.setUint16(10,files.length,true);
+  eo.setUint32(12,cenSize,true);eo.setUint32(16,offset,true);
+  const all=[...parts,...central,new Uint8Array(eo.buffer)];
+  const out=new Uint8Array(all.reduce((s,x)=>s+x.length,0));let pos=0;
+  all.forEach(x=>{out.set(x,pos);pos+=x.length});
+  return out;
+}
+function dlBin(name,bytes,mime){
+  const b=new Blob([bytes],{type:mime}),u=URL.createObjectURL(b);
+  const a=document.createElement('a');a.href=u;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),2000);
+}
+function exportRows(p){
+  return [...p.events].sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start)
+    .map(e=>({date:e.date,wd:WD[parseD(e.date).getDay()],s:min2str(e.start),e:min2str(e.end),min:Math.max(0,e.end-e.start),cat:CATS[e.cat]?CATS[e.cat].n:'其他',catKey:CATS[e.cat]?e.cat:'other',title:dispTitle(e),note:e.note||''}));
+}
+const EXPORT_HEAD=['日期','星期','开始','结束','时长','分类','日程','备注'];
+function exportWord(target){
+  const p=target||plan;
+  if(!p){snack('请先打开一个计划');return}
+  if(!p.events.length){snack('本计划没有可导出的日程');return}
+  const rows=exportRows(p);
+  const W=[1300,760,830,830,900,900,2318,1800];
+  const cell=(txt,o)=>{
+    const{b=false,color='000000',fill=null,w,align=null}=o||{};
+    const rPr=`<w:rPr>${b?'<w:b/>':''}<w:color w:val="${color}"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr>`;
+    return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:''}<w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="20" w:after="20"/>${align?`<w:jc w:val="${align}"/>`:''}</w:pPr><w:r>${rPr}<w:t xml:space="preserve">${xmlEsc(txt)}</w:t></w:r></w:p></w:tc>`;
+  };
+  let tbl=`<w:tbl><w:tblPr><w:tblW w:w="${W.reduce((x,y)=>x+y,0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>`).join('')}</w:tblBorders></w:tblPr><w:tblGrid>${W.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+  tbl+=`<w:tr>${EXPORT_HEAD.map((h,i)=>cell(h,{b:true,fill:'F2F2F2',w:W[i],align:i>0&&i<6?'center':null})).join('')}</w:tr>`;
+  rows.forEach(r=>{
+    const cc=(CATS[r.catKey]?CATS[r.catKey].P.t:'#3C4043').slice(1).toUpperCase();
+    tbl+=`<w:tr>${cell(r.date,{w:W[0]})}${cell(r.wd,{w:W[1],align:'center'})}${cell(r.s,{w:W[2],align:'center'})}${cell(r.e,{w:W[3],align:'center'})}${cell(fmtDur(r.min),{w:W[4],align:'center'})}${cell(r.cat,{w:W[5],color:cc,align:'center'})}${cell(r.title,{w:W[6],b:true})}${cell(r.note,{w:W[7],color:'5F6368'})}</w:tr>`;
+  });
+  tbl+='</w:tbl>';
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:spacing w:after="160"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="000000"/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr><w:t xml:space="preserve">${xmlEsc(p.name)}</w:t></w:r></w:p>${tbl}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const zip=zipStore([{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:rels},{name:'word/document.xml',data:doc}]);
+  dlBin(`${safeName(p.name)}.docx`,zip,'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  snack(`已导出 ${rows.length} 项日程（Word）`);
+}
+function exportExcel(target){
+  const p=target||plan;
+  if(!p){snack('请先打开一个计划');return}
+  if(!p.events.length){snack('本计划没有可导出的日程');return}
+  const rows=exportRows(p);
+  const colL='ABCDEFGH';
+  const cellS=(ref,s,txt)=>`<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(txt)}</t></is></c>`;
+  const cellN=(ref,s,v)=>`<c r="${ref}" s="${s}"><v>${v}</v></c>`;
+  const catKeysUsed=[...new Set(rows.map(r=>r.catKey))];
+  const catStyle={};catKeysUsed.forEach((k,i)=>catStyle[k]=5+i);
+  const fonts=['<font><sz val="11"/><name val="Calibri"/></font>','<font><b/><sz val="14"/><color rgb="FF000000"/><name val="Calibri"/></font>','<font><b/><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/></font>']
+    .concat(catKeysUsed.map(k=>`<font><sz val="11"/><color rgb="FF${(CATS[k]?CATS[k].P.t:'#3C4043').slice(1).toUpperCase()}"/><name val="Calibri"/></font>`));
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD0D0D0"/></left><right style="thin"><color rgb="FFD0D0D0"/></right><top style="thin"><color rgb="FFD0D0D0"/></top><bottom style="thin"><color rgb="FFD0D0D0"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${5+catKeysUsed.length}"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>${catKeysUsed.map((k,i)=>`<xf numFmtId="0" fontId="${3+i}" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>`).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  let sd=`<row r="1" ht="24" customHeight="1">${cellS('A1',1,p.name)}</row>`;
+  sd+=`<row r="2" ht="20" customHeight="1">${EXPORT_HEAD.map((h,i)=>cellS(colL[i]+'2',2,i===4?'时长(小时)':h)).join('')}</row>`;
+  rows.forEach((r,i)=>{
+    const n=i+3;
+    sd+=`<row r="${n}">${cellS('A'+n,3,r.date)}${cellS('B'+n,3,r.wd)}${cellS('C'+n,3,r.s)}${cellS('D'+n,3,r.e)}${cellN('E'+n,4,+(r.min/60).toFixed(2))}${cellS('F'+n,catStyle[r.catKey],r.cat)}${cellS('G'+n,3,r.title)}${cellS('H'+n,3,r.note)}</row>`;
+  });
+  const last=rows.length+2;
+  const sheetName=String(p.name).replace(/[\\\/\?\*\[\]:]/g,' ').trim().slice(0,31)||'日程';
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:H${last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols><col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="7" customWidth="1"/><col min="3" max="4" width="8" customWidth="1"/><col min="5" max="5" width="10" customWidth="1"/><col min="6" max="6" width="8" customWidth="1"/><col min="7" max="7" width="36" customWidth="1"/><col min="8" max="8" width="32" customWidth="1"/></cols><sheetData>${sd}</sheetData><autoFilter ref="A2:H${last}"/><mergeCells count="1"><mergeCell ref="A1:H1"/></mergeCells></worksheet>`;
+  const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xmlEsc(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+  const wbRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const zip=zipStore([{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:rels},{name:'xl/workbook.xml',data:wb},{name:'xl/_rels/workbook.xml.rels',data:wbRels},{name:'xl/styles.xml',data:styles},{name:'xl/worksheets/sheet1.xml',data:sheet}]);
+  dlBin(`${safeName(p.name)}.xlsx`,zip,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  snack(`已导出 ${rows.length} 项日程（Excel）`);
+}
 function exportJSONAll(){
   dl(`chronogrid-backup-${TODAY.replace(/-/g,'')}.json`,JSON.stringify({app:'chronogrid',version:1,exportedAt:new Date().toISOString(),plans:app.plans,savedViews:app.savedViews},null,2),'application/json');
   snack(`已备份 ${app.plans.length} 个计划（.json）`);
@@ -2968,7 +3073,6 @@ function buildPages(p){
   const vis=p.events.filter(e=>catOn(p,e.cat));
   const daySet=new Set(days.map(fmtD));
   const inView=vis.filter(e=>daySet.has(e.date)&&e.end>h0*60&&e.start<h1*60);
-  const totalMin=inView.reduce((s,e)=>s+(Math.min(e.end,h1*60)-Math.max(e.start,h0*60)),0);
   const rows=days.map(d=>{
     const ds=fmtD(d);
     const l=lanesFor(inView.filter(e=>e.date===ds).map(e=>({...e})));
@@ -2983,14 +3087,7 @@ function buildPages(p){
   const usedKeys=CAT_KEYS.filter(k=>byCat[k]);
   return pages.map((rowsInPage,pi)=>{
     const sheet=document.createElement('div');sheet.className='pdfsheet';
-    const a=rowsInPage[0]?rowsInPage[0].d:parseD(v.start);
-    const b=rowsInPage.length?rowsInPage[rowsInPage.length-1].d:parseD(v.start);
-    let html=`<div class="ps-head">
-      <div class="ps-logo"><span style="left:0;top:0;width:26px;height:6px;background:#4285F4"></span><span style="left:0;top:10px;width:16px;height:6px;background:#EA4335"></span><span style="left:0;top:20px;width:21px;height:6px;background:#FBBC04"></span><span style="left:19px;top:10px;width:7px;height:6px;background:#34A853"></span></div>
-      <div><div class="ps-brand">时格 CHRONOGRID · 纵轴日期 / 横轴时间</div><div class="ps-title">${esc(p.name)}</div>
-      <div class="ps-sub">${fmtD(a)} → ${fmtD(b)} · 本页 ${rowsInPage.length} 天 · ${GMT} · ${pad(h0)}:00–${pad(h1)}:00${CAT_KEYS.some(k=>!catOn(p,k))?' · 已按分类过滤':''}</div></div>
-      <div class="ps-meta"><b>周期 ${days.length} 天 · ${inView.length} 项 · ${fmtDurShort(totalMin)}</b><span>生成于 ${fmtD(now)} ${pad(now.getHours())}:${pad(now.getMinutes())}</span></div>
-    </div><div class="ps-rule"></div>`;
+    let html=`<div class="ps-planname">${esc(p.name)}</div>`;
     html+=`<div class="ps-ruler"><div class="ps-corner">日期 ↓ / 时间 →</div><div class="ps-hours">`;
     for(let h=h0;h<h1;h++)html+=`<div class="ps-tick${h%6===0?' q':''}" style="left:${(h-h0)/hours*100}%">${pad(h)}</div>`;
     html+='</div></div><div class="ps-body">';
