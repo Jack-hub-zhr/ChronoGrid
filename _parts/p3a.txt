@@ -1,0 +1,404 @@
+<script>
+'use strict';
+const ICONS={
+menu:'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z',
+back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+chevL:'M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z',
+chevR:'M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
+dchevL:'M18.41 16.59 13.82 12l4.59-4.59L17 6l-6 6 6 6zM6 6h2v12H6z',
+dchevR:'M5.59 7.41 10.18 12l-4.59 4.59L7 18l6-6-6-6zM16 6h2v12h-2z',
+add:'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
+close:'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+search:'M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+delete:'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+download:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
+upload:'M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z',
+more:'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',
+event:'M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z',
+clock:'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z',
+undo:'M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z',
+redo:'M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z',
+check:'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+copy:'M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z',
+tune:'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
+bookmark:'M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z',
+keyboard:'M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z',
+pdf:'M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z',
+sparkle:'M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25z',
+selectAll:'M3 5h2V3c-1.1 0-2 .9-2 2zm0 8h2v-2H3v2zm4 8h2v-2H7v2zM3 9h2V7H3v2zm10-6h-2v2h2V3zm6 0v2h2c0-1.1-.9-2-2-2zM5 21v-2H3c0 1.1.9 2 2 2zm-2-4h2v-2H3v2zM9 3H7v2h2V3zm2 18h2v-2h-2v2zm8-8h2v-2h-2v2zm0 8c1.1 0 2-.9 2-2h-2v2zm0-12h2V7h-2v2zm0 8h2v-2h-2v2zm-4 4h2v-2h-2v2zm0-16h2V3h-2v2zM7 17h10V7H7v10zm2-8h6v6H9V9z',
+expand:'M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z',
+print:'M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z',
+edit:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+grid:'M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z',
+rows:'M3 5h18v4H3V5zm0 6h18v4H3v-4zm0 6h18v4H3v-4z',
+sort:'M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z',
+open:'M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
+up:'M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z',
+down:'M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z',
+fit:'M3 5h4V3H3c-1.1 0-2 .9-2 2v4h2V5zm2 10H3v4c0 1.1.9 2 2 2h4v-2H5v-4zm14 4h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4zm0-16h-4v2h4v4h2V5c0-1.1-.9-2-2-2z',
+repeat:'M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z',
+doneAll:'M18 7l-1.41-1.41-6.34 6.34 1.41 1.41L18 7zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12-1.42-1.41zM.41 13.41L6 19l1.41-1.41L1.83 12 .41 13.41z',
+auto:'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18V4c4.41 0 8 3.59 8 8s-3.59 8-8 8z',
+sun:'M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z',
+moon:'M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z',
+};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${ICONS[n]||ICONS.check}"/></svg>`;
+const CATS={
+  meeting:{n:'会议',D:{f:'#004A77',t:'#C2E7FF',a:'#4FC3F7'},L:{f:'#DCF2FE',t:'#01579B',a:'#039BE5'},P:{f:'#DCF2FE',t:'#01579B',a:'#039BE5'},cbD:'#082433',cbL:'#FFFFFF'},
+  work:   {n:'工作',D:{f:'#303F9F',t:'#E8EAF6',a:'#7986CB'},L:{f:'#E8EAF6',t:'#1A237E',a:'#3F51B5'},P:{f:'#E8EAF6',t:'#1A237E',a:'#3F51B5'},cbD:'#111318',cbL:'#FFFFFF'},
+  study:  {n:'学习',D:{f:'#4A148C',t:'#F3E5F5',a:'#CE93D8'},L:{f:'#F3E5F5',t:'#6A1B9A',a:'#8E24AA'},P:{f:'#F3E5F5',t:'#6A1B9A',a:'#8E24AA'},cbD:'#111318',cbL:'#FFFFFF'},
+  sport:  {n:'运动',D:{f:'#0D652D',t:'#C4EED0',a:'#5BD98A'},L:{f:'#E6F4EA',t:'#0D652D',a:'#1E8E3E'},P:{f:'#E6F4EA',t:'#0D652D',a:'#34A853'},cbD:'#06290F',cbL:'#FFFFFF'},
+  life:   {n:'生活',D:{f:'#574300',t:'#FDD663',a:'#FBBC04'},L:{f:'#FEF7E0',t:'#8A5A00',a:'#F9AB00'},P:{f:'#FEF7E0',t:'#8A5A00',a:'#F9AB00'},cbD:'#2A1E00',cbL:'#2A1E00'},
+  rest:   {n:'休息',D:{f:'#004D40',t:'#B2DFDB',a:'#4DB6AC'},L:{f:'#E0F2F1',t:'#00695C',a:'#009688'},P:{f:'#E0F2F1',t:'#00695C',a:'#009688'},cbD:'#04302B',cbL:'#FFFFFF'},
+  urgent: {n:'重要',D:{f:'#8C1D18',t:'#F9DEDC',a:'#F28B82'},L:{f:'#FCE8E6',t:'#B3261E',a:'#EA4335'},P:{f:'#FCE8E6',t:'#B3261E',a:'#EA4335'},cbD:'#FFFFFF',cbL:'#FFFFFF'},
+  other:  {n:'其他',D:{f:'#3C4043',t:'#E8EAED',a:'#9AA0A6'},L:{f:'#F1F3F4',t:'#3C4043',a:'#5F6368'},P:{f:'#F1F3F4',t:'#3C4043',a:'#5F6368'},cbD:'#131314',cbL:'#FFFFFF'},
+};
+const CAT_KEYS=Object.keys(CATS);
+const CAT_BY_NAME=Object.fromEntries(CAT_KEYS.map(k=>[CATS[k].n,k]));
+const PCOLORS={
+  blue:{n:'孔雀蓝',c1:'#039BE5',c2:'#4285F4',D:{f:'#004A77',t:'#C2E7FF'},L:{f:'#D3E3FD',t:'#041E49'}},
+  indigo:{n:'蓝莓',c1:'#3F51B5',c2:'#7986CB',D:{f:'#303F9F',t:'#E8EAF6'},L:{f:'#E8EAF6',t:'#1A237E'}},
+  grape:{n:'葡萄紫',c1:'#8E24AA',c2:'#D500F9',D:{f:'#4A148C',t:'#F3E5F5'},L:{f:'#F3E5F5',t:'#6A1B9A'}},
+  green:{n:'罗勒绿',c1:'#34A853',c2:'#00C853',D:{f:'#0D652D',t:'#C4EED0'},L:{f:'#E6F4EA',t:'#0D652D'}},
+  amber:{n:'香蕉黄',c1:'#FBBC04',c2:'#FF8F00',D:{f:'#574300',t:'#FDD663'},L:{f:'#FEF7E0',t:'#8A5A00'}},
+  teal:{n:'鼠尾草',c1:'#26A69A',c2:'#00BFA5',D:{f:'#004D40',t:'#B2DFDB'},L:{f:'#E0F2F1',t:'#00695C'}},
+  red:{n:'番茄红',c1:'#EA4335',c2:'#FF1744',D:{f:'#8C1D18',t:'#F9DEDC'},L:{f:'#FCE8E6',t:'#B3261E'}},
+  graphite:{n:'石墨灰',c1:'#9AA0A6',c2:'#5F6368',D:{f:'#3C4043',t:'#E8EAED'},L:{f:'#E8EAED',t:'#3C4043'}},
+};
+const PKEYS=Object.keys(PCOLORS);
+const RANGES={all:[0,24],morning:[6,14],work:[8,20],night:[16,24]};
+const SPANS={'2w':{d:14,n:'2 周'},'1m':{m:1,n:'1 个月'},'3m':{m:3,n:'3 个月'},'6m':{m:6,n:'6 个月'},'1y':{m:12,n:'1 年'}};
+const MAX_DAYS=731,MAX_OPS=4000;
+const WD=['周日','周一','周二','周三','周四','周五','周六'];
+const WDS=['一','二','三','四','五','六','日'];
+const WDMAP={一:1,二:2,三:3,四:4,五:5,六:6,日:0,天:0};
+const KEY='chronogrid.v1';
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const el=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const mkDate=(y,m,d)=>{const x=new Date(2000,0,1);x.setFullYear(y,m-1,d);x.setHours(0,0,0,0);return x};
+const mkUTC=(y,m,d)=>{const x=new Date(0);x.setUTCFullYear(y,m-1,d);x.setUTCHours(0,0,0,0);return x};
+const fmtD=d=>`${String(d.getFullYear()).padStart(4,'0')}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseD=s=>{const[a,b,c]=String(s).split('-').map(Number);return mkDate(a,b,c)};
+const addDays=(d,n)=>{const x=new Date(d.getTime());x.setDate(x.getDate()+n);return x};
+const addMonths=(d,n)=>{const x=mkDate(d.getFullYear(),d.getMonth()+1,1);x.setMonth(x.getMonth()+n);const last=mkDate(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(d.getDate(),last));return x};
+const mondayOf=d=>{const x=mkDate(d.getFullYear(),d.getMonth()+1,d.getDate());return addDays(x,-((x.getDay()+6)%7))};
+const dayDiff=(a,b)=>Math.round((b.getTime()-a.getTime())/864e5);
+const min2str=m=>m>=1440?'24:00':`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+const str2min=s=>{const[h,m]=s.split(':').map(Number);return h*60+(m||0)};
+const fmtDur=m=>{const h=Math.floor(m/60),mm=m%60;return h&&mm?`${h}小时${mm}分`:h?`${h}小时`:`${mm}分钟`};
+const fmtDurShort=m=>{const h=m/60;return (h%1?h.toFixed(1):h)+'h'};
+const dispTitle=e=>e.title&&e.title.trim()?e.title:'（无标题）';
+const validYMD=(y,m,d)=>{if(!Number.isInteger(y)||y<1||y>9999||m<1||m>12||d<1||d>31)return false;const x=mkDate(y,m,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d};
+const isDateStr=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&validYMD(...s.split('-').map(Number));
+function isoWeek(d){const x=mkUTC(d.getFullYear(),d.getMonth()+1,d.getDate());const dn=(x.getUTCDay()+6)%7;x.setUTCDate(x.getUTCDate()-dn+3);const ft=mkUTC(x.getUTCFullYear(),1,4);const fd=(ft.getUTCDay()+6)%7;ft.setUTCDate(ft.getUTCDate()-fd+3);return 1+Math.round((x-ft)/(7*864e5))}
+const GMT=(()=>{const o=-new Date().getTimezoneOffset()/60;return 'GMT'+(o>=0?'+':'-')+Math.abs(o)})();
+let TODAY=fmtD(new Date());
+const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const relTime=t=>{const d=Date.now()-t;if(d<60000)return'刚刚';if(d<3600000)return Math.floor(d/60000)+' 分钟前';if(d<86400000)return Math.floor(d/3600000)+' 小时前';if(d<7*86400000)return Math.floor(d/86400000)+' 天前';const x=new Date(t);return `${x.getFullYear()}.${pad(x.getMonth()+1)}.${pad(x.getDate())}`};
+function parseDateToken(t){
+  let m=String(t).match(/^(\d{4})[-/年.](\d{1,2})[-/月.](\d{1,2})日?$/);
+  if(m)return validYMD(+m[1],+m[2],+m[3])?fmtD(mkDate(+m[1],+m[2],+m[3])):null;
+  m=String(t).match(/^(\d{4})(\d{2})(\d{2})$/);
+  if(m)return validYMD(+m[1],+m[2],+m[3])?fmtD(mkDate(+m[1],+m[2],+m[3])):null;
+  m=String(t).match(/^(\d{1,2})月(\d{1,2})日?$/);
+  if(m){const y=new Date().getFullYear();return validYMD(y,+m[1],+m[2])?fmtD(mkDate(y,+m[1],+m[2])):null}
+  return null;
+}
+function daysByRule(start,end,rule,wd,picks){
+  if(!isDateStr(start)||!isDateStr(end))return{error:'请填写有效的起始与结束日期'};
+  const s=parseD(start),e=parseD(end);
+  if(e<s)return{error:'结束日期不能早于起始日期'};
+  const n=dayDiff(s,e)+1;
+  if(n>MAX_DAYS)return{error:`区间过长（${n} 天），单次最多 ${MAX_DAYS} 天`};
+  const out=[];
+  if(rule==='pick'){
+    for(let i=0;i<n;i++){const ds=fmtD(addDays(s,i));if(picks.has(ds))out.push(ds)}
+    return{list:out,total:n};
+  }
+  for(let i=0;i<n;i++){
+    const d=addDays(s,i),g=d.getDay();
+    const ok=rule==='all'||(rule==='work'&&g>=1&&g<=5)||(rule==='weekend'&&(g===0||g===6))||(rule==='custom'&&wd.includes(g));
+    if(ok)out.push(fmtD(d));
+  }
+  return{list:out,total:n};
+}
+const allCats=()=>Object.fromEntries(CAT_KEYS.map(k=>[k,true]));
+const defView=()=>{const s=mondayOf(new Date());return{start:fmtD(s),span:'3m',end:fmtD(addDays(addMonths(s,3),-1)),laneH:28,fit:true,hourW:56,snap:15,range:'all',weekend:true,now:true}};
+function computeEnd(v){
+  const s=parseD(v.start);
+  if(v.span==='custom'){
+    let e=isDateStr(v.end)?parseD(v.end):addDays(s,29);
+    if(e<s)e=s;
+    if(dayDiff(s,e)+1>MAX_DAYS)e=addDays(s,MAX_DAYS-1);
+    return fmtD(e);
+  }
+  const sp=SPANS[v.span]||SPANS['3m'];
+  const e=sp.d?addDays(s,sp.d-1):addDays(addMonths(s,sp.m),-1);
+  return fmtD(dayDiff(s,e)+1>MAX_DAYS?addDays(s,MAX_DAYS-1):e);
+}
+function rangeDays(v){
+  const s=parseD(v.start),e=parseD(computeEnd(v));
+  const n=clamp(dayDiff(s,e)+1,1,MAX_DAYS);
+  const out=[];
+  for(let i=0;i<n;i++){const d=addDays(s,i);if(v.weekend||(d.getDay()!==0&&d.getDay()!==6))out.push(d)}
+  return out;
+}
+function makePlan(name,color,events){
+  return{id:uid(),name:name||'未命名计划',desc:'',color:color||'blue',events:events||[],view:defView(),catVis:allCats(),createdAt:Date.now(),updatedAt:Date.now()};
+}
+function normalizePlan(p){
+  const q=Object.assign(makePlan(p.name,p.color,[]),p);
+  const dv=defView();
+  q.view=Object.assign(dv,p.view||{});
+  if(!isDateStr(q.view.start))q.view.start=dv.start;
+  if(!SPANS[q.view.span]&&q.view.span!=='custom')q.view.span='3m';
+  if(!isDateStr(q.view.end))q.view.end=computeEnd(q.view);
+  if(q.view.span!=='custom')q.view.end=computeEnd(q.view);
+  q.view.laneH=clamp(+q.view.laneH||28,18,56);
+  q.view.hourW=clamp(+q.view.hourW||56,28,140);
+  q.view.fit=q.view.fit!==false;
+  q.view.snap=[5,15,30,60].includes(+q.view.snap)?+q.view.snap:15;
+  if(!RANGES[q.view.range])q.view.range='all';
+  q.catVis=Object.assign(allCats(),p.catVis||{});
+  q.events=(Array.isArray(p.events)?p.events:[]).filter(e=>e&&isDateStr(e.date)&&Number.isFinite(e.start)&&Number.isFinite(e.end)&&e.end>e.start)
+    .map(e=>({id:e.id||uid(),title:e.title||'',date:e.date,start:clamp(e.start,0,1439),end:clamp(e.end,1,1440),cat:CATS[e.cat]?e.cat:'other',note:e.note||'',createdAt:e.createdAt||Date.now()}));
+  if(!PCOLORS[q.color])q.color='blue';
+  return q;
+}
+let app={plans:[],savedViews:[],libSort:'manual',libView:'grid',libSize:300,theme:'auto',sort:'time',firstRun:true};
+try{
+  const raw=localStorage.getItem(KEY);
+  if(raw){const p=JSON.parse(raw);app=Object.assign(app,p);app.plans=(Array.isArray(p.plans)?p.plans:[]).map(normalizePlan)}
+}catch(e){}
+let plan=null,screen='library',THEME='dark';
+let search='',libSearch='',selectMode=false,sel=new Set(),libSelectMode=false,libSel=new Set();
+let sheetId=null,sheetHist=false,calMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let currentDlg=null,lastFocus=null,confirmFn=null,exporting=false,cardMenuId=null,planDlgId=null,planDlgColor='blue',rgSpan='3m';
+const hist=new Map();
+const H=id=>{if(!hist.has(id))hist.set(id,{u:[],r:[]});return hist.get(id)};
+let lastDragEnd=0;
+const pal=k=>{const c=CATS[k]||CATS.other;return THEME==='dark'?c.D:c.L};
+const ppal=k=>{const c=PCOLORS[k]||PCOLORS.blue;return THEME==='dark'?c.D:c.L};
+let persistTimer=null;
+function persist(){
+  clearTimeout(persistTimer);
+  persistTimer=setTimeout(()=>{
+    try{
+      localStorage.setItem(KEY,JSON.stringify(app));
+      const s=el('statusSave');s.classList.remove('saving');void s.offsetWidth;s.classList.add('saving');
+      el('statusSaveText').textContent='已自动保存 '+new Date().toTimeString().slice(0,5);
+    }catch(e){el('statusSaveText').textContent='保存失败：浏览器存储不可用'}
+  },250);
+}
+const touch=()=>{if(plan)plan.updatedAt=Date.now()};
+function pushHistory(){if(!plan)return;const h=H(plan.id);h.u.push(JSON.stringify(plan.events));if(h.u.length>60)h.u.shift();h.r=[];touch();syncHistoryBtns()}
+function undo(){if(!plan)return;const h=H(plan.id);if(!h.u.length)return;h.r.push(JSON.stringify(plan.events));plan.events=JSON.parse(h.u.pop());sel=new Set([...sel].filter(id=>plan.events.some(e=>e.id===id)));touch();render();snack('已撤销')}
+function redo(){if(!plan)return;const h=H(plan.id);if(!h.r.length)return;h.u.push(JSON.stringify(plan.events));plan.events=JSON.parse(h.r.pop());touch();render();snack('已重做')}
+function syncHistoryBtns(){const h=plan?H(plan.id):{u:[],r:[]};el('btnUndo').disabled=!h.u.length;el('btnRedo').disabled=!h.r.length}
+const getEvt=id=>plan?plan.events.find(e=>e.id===id):null;
+const mqDark=window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(rerender=true){
+  THEME=app.theme==='auto'?(mqDark.matches?'dark':'light'):app.theme;
+  document.documentElement.dataset.theme=THEME;
+  document.documentElement.style.colorScheme=THEME;
+  el('metaTheme').setAttribute('content',THEME==='dark'?'#131314':'#FFFFFF');
+  const icon=app.theme==='auto'?'auto':app.theme==='dark'?'moon':'sun';
+  const label=app.theme==='auto'?'跟随系统':app.theme==='dark'?'深色':'浅色';
+  ['btnTheme','btnThemeLib'].forEach(id=>{el(id).innerHTML=ic(icon);el(id).title='主题：'+label+'（点击切换）'});
+  el('miThemeLabel').textContent='主题：'+label;
+  $$('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.theme===app.theme));
+  if(rerender){if(screen==='planner')render();else renderLibrary();if(currentDlg==='dlgBatch')btUpdate()}
+}
+function cycleTheme(){
+  app.theme=app.theme==='auto'?'light':app.theme==='light'?'dark':'auto';
+  applyTheme();persist();
+  snack('外观：'+(app.theme==='auto'?'跟随系统':app.theme==='dark'?'深色':'浅色'));
+}
+if(mqDark.addEventListener)mqDark.addEventListener('change',()=>{if(app.theme==='auto')applyTheme()});
+else if(mqDark.addListener)mqDark.addListener(()=>{if(app.theme==='auto')applyTheme()});
+let snackTimer=null;
+function snack(msg,action){
+  const box=el('snackbar');box.innerHTML='';clearTimeout(snackTimer);
+  const t=document.createElement('div');t.className='snack';
+  t.innerHTML=`<span class="msg">${esc(msg)}</span>${action?`<button class="act st">${esc(action.label)}</button>`:''}`;
+  let killed=false;
+  const kill=()=>{if(killed)return;killed=true;t.classList.add('out');setTimeout(()=>t.remove(),200)};
+  snackTimer=setTimeout(kill,action?7000:4200);
+  t.addEventListener('mouseenter',()=>clearTimeout(snackTimer));
+  t.addEventListener('mouseleave',()=>{clearTimeout(snackTimer);snackTimer=setTimeout(kill,1800)});
+  if(action)t.querySelector('.act').addEventListener('click',()=>{action.fn();kill()});
+  box.appendChild(t);
+}
+function updateTopbarH(){
+  const bar=screen==='planner'?el('topbar'):el('libTop');
+  document.documentElement.style.setProperty('--topbar-h',(bar.offsetHeight||64)+'px');
+}
+function route(){
+  const m=location.hash.match(/^#\/plan\/(.+)$/);
+  if(m){const p=app.plans.find(x=>x.id===decodeURIComponent(m[1]));if(p){enterPlanner(p);return}}
+  enterLibrary();
+}
+function openPlan(id){
+  const t='#/plan/'+encodeURIComponent(id);
+  if(location.hash===t){route();return}
+  location.hash=t;
+  setTimeout(()=>{if(screen!=='planner'||!plan||plan.id!==id)route()},80);
+}
+function goLibrary(){
+  if(location.hash==='#/library'||location.hash===''){route();return}
+  location.hash='#/library';
+  setTimeout(()=>{if(screen!=='library')route()},80);
+}
+function enterPlanner(p){
+  plan=p;screen='planner';
+  closeSheet();selectMode=false;sel.clear();document.body.classList.remove('selecting');
+  search='';el('searchInput').value='';
+  const s=parseD(p.view.start);
+  calMonth=mkDate(s.getFullYear(),s.getMonth()+1,1);
+  el('calPicker').hidden=true;
+  el('screenLibrary').classList.remove('active');
+  el('screenPlanner').classList.add('active');
+  document.title=`${p.name} · 时格 ChronoGrid`;
+  const c=PCOLORS[p.color];
+  el('planChip').querySelector('.dot').style.background=`linear-gradient(135deg,${c.c1},${c.c2})`;
+  el('planChip').querySelector('b').textContent=p.name;
+  previewQuick();render({animate:true});
+  requestAnimationFrame(()=>{if(!scrollToDate(TODAY,false))scrollToTop();measureRuler();positionNow()});
+  updateTopbarH();closeSide();
+}
+function enterLibrary(){
+  plan=null;screen='library';
+  closeSheet();selectMode=false;sel.clear();document.body.classList.remove('selecting','side-open');
+  el('sidebar').classList.remove('open');
+  el('screenPlanner').classList.remove('active');
+  el('screenLibrary').classList.add('active');
+  document.title='时格 ChronoGrid · 计划库';
+  renderLibrary();updateTopbarH();
+}
+function planStats(p){
+  const mins=p.events.reduce((s,e)=>s+(e.end-e.start),0);
+  const s=parseD(p.view.start),e=parseD(computeEnd(p.view));
+  return{count:p.events.length,mins,days:dayDiff(s,e)+1,s,e};
+}
+function planBuckets(p){
+  const st=planStats(p);
+  const n=Math.min(16,Math.max(1,st.days)),per=Math.ceil(st.days/n);
+  const arr=Array.from({length:n},()=>({h:0,cats:{}}));
+  p.events.forEach(e=>{
+    const i=Math.floor(dayDiff(st.s,parseD(e.date))/per);
+    if(i<0||i>=n)return;
+    arr[i].h+=(e.end-e.start)/60;arr[i].cats[e.cat]=(arr[i].cats[e.cat]||0)+(e.end-e.start);
+  });
+  return arr;
+}
+function sortedPlans(){
+  const q=libSearch.trim().toLowerCase();
+  let list=app.plans.filter(p=>!q||(p.name+' '+(p.desc||'')).toLowerCase().includes(q)||p.events.some(e=>(dispTitle(e)+' '+(e.note||'')).toLowerCase().includes(q)));
+  const s=app.libSort;
+  if(s==='updated')list=[...list].sort((a,b)=>b.updatedAt-a.updatedAt);
+  else if(s==='created')list=[...list].sort((a,b)=>b.createdAt-a.createdAt);
+  else if(s==='name')list=[...list].sort((a,b)=>a.name.localeCompare(b.name,'zh'));
+  else if(s==='count')list=[...list].sort((a,b)=>b.events.length-a.events.length);
+  return list;
+}
+function renderLibrary(){
+  const totalE=app.plans.reduce((s,p)=>s+p.events.length,0);
+  const totalM=app.plans.reduce((s,p)=>s+p.events.reduce((x,e)=>x+(e.end-e.start),0),0);
+  const last=app.plans.reduce((m,p)=>Math.max(m,p.updatedAt),0);
+  el('lsPlans').textContent=app.plans.length;
+  el('lsEvents').textContent=totalE;
+  el('lsHours').textContent=fmtDurShort(totalM);
+  el('lsRecent').textContent=last?relTime(last):'—';
+  el('libSort').value=app.libSort;
+  el('libSize').value=app.libSize;
+  document.documentElement.style.setProperty('--cardW',app.libSize+'px');
+  rangeFill(el('libSize'));
+  $$('#libViewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.lv===app.libView));
+  el('btnLibSelect').classList.toggle('on',libSelectMode);
+  el('libSearchClear').style.display=libSearch.trim()?'flex':'none';
+  const list=sortedPlans();
+  el('libCount').textContent=libSearch.trim()?`匹配 ${list.length} / ${app.plans.length} 个计划`:`${app.plans.length} 个计划 · 拖动卡片可手动排序`;
+  const grid=el('planGrid');
+  grid.classList.toggle('list',app.libView==='list');
+  grid.innerHTML=list.map(p=>{
+    const c=PCOLORS[p.color],cp=ppal(p.color),st=planStats(p),bk=planBuckets(p);
+    const max=Math.max(1,...bk.map(x=>x.h));
+    const bars=bk.map(b=>{
+      if(!b.h)return '<span class="b zero"></span>';
+      const dom=Object.keys(b.cats).sort((x,y)=>b.cats[y]-b.cats[x])[0];
+      return `<span class="b" style="height:${Math.max(10,b.h/max*100)}%;background:${pal(dom).a}"></span>`;
+    }).join('');
+    const draggable=app.libSort==='manual'&&!libSelectMode;
+    return `<article class="plan-card st${libSel.has(p.id)?' sel':''}" data-id="${p.id}" ${draggable?'draggable="true"':''} style="--pc1:${c.c1};--pc2:${c.c2};--pf:${cp.f};--pt:${cp.t}" tabindex="0">
+      <span class="pc-check">${ic('check')}</span>
+      <div class="pc-top">
+        <span class="pc-tile">${ic('rows')}</span>
+        <span class="pc-name"><b>${esc(p.name)}</b><span>${esc(p.desc||'无描述')}</span></span>
+        <button class="ib sm st pc-more" data-more="${p.id}" title="更多操作">${ic('more')}</button>
+      </div>
+      <div class="pc-meta"><span class="pill num">${st.count} 项日程</span><span class="pill num">${fmtDurShort(st.mins)}</span><span class="pill num">${st.days} 天</span></div>
+      <div class="pc-spark">${bars}</div>
+      <div class="pc-span"><span class="num">${fmtD(st.s).replace(/-/g,'.')} – ${fmtD(st.e).replace(/-/g,'.')}</span><span>${SPANS[p.view.span]?SPANS[p.view.span].n:'自定'}</span></div>
+      <div class="pc-foot"><span>更新于 ${relTime(p.updatedAt)}</span><button class="btn btn-text st" data-open="${p.id}">打开</button></div>
+    </article>`;
+  }).join('');
+  const empty=el('libEmpty');
+  if(!list.length){
+    empty.hidden=false;
+    if(app.plans.length===0){
+      el('libEmptyTitle').textContent='计划库还是空的';
+      el('libEmptyText').innerHTML='点击右下角或右上角的「+」新建计划，<br>就会跳转到时间轴，一次安排接下来几个月。';
+      el('libEmptyBtn').style.display='';
+    }else{
+      el('libEmptyTitle').textContent='没有匹配的计划';
+      el('libEmptyText').textContent='换个关键词，或清除搜索查看全部计划。';
+      el('libEmptyBtn').style.display='none';
+    }
+  }else empty.hidden=true;
+  el('libBulkBar').classList.toggle('show',libSelectMode);
+  if(libSelectMode){
+    el('libBulkInfo').innerHTML=libSel.size?`已选 <span class="num">${libSel.size}</span> 个计划`:'点击卡片进行选择';
+    el('libBulkDel').disabled=!libSel.size;el('libBulkDup').disabled=!libSel.size;
+  }
+}
+function createPlan(){
+  const color=PKEYS[app.plans.length%PKEYS.length];
+  let n=app.plans.length+1;
+  while(app.plans.some(p=>p.name===`未命名计划 ${n}`))n++;
+  const p=makePlan(`未命名计划 ${n}`,color,[]);
+  app.plans.unshift(p);persist();openPlan(p.id);
+  snack('已创建新计划 · 默认铺开 3 个月，可在工具条改跨度');
+}
+function duplicatePlan(id){
+  const p=app.plans.find(x=>x.id===id);if(!p)return;
+  const copy=normalizePlan(JSON.parse(JSON.stringify(p)));
+  copy.id=uid();copy.name=p.name+' 副本';copy.createdAt=Date.now();copy.updatedAt=Date.now();
+  copy.events=copy.events.map(e=>({...e,id:uid()}));
+  app.plans.splice(app.plans.findIndex(x=>x.id===id)+1,0,copy);
+  persist();renderLibrary();
+  snack(`已复制「${p.name}」`,{label:'打开',fn:()=>openPlan(copy.id)});
+}
+function deletePlans(ids){
+  const removed=app.plans.filter(p=>ids.includes(p.id));
+  if(!removed.length)return;
+  const pos=removed.map(p=>({p,i:app.plans.findIndex(x=>x.id===p.id)}));
+  app.plans=app.plans.filter(p=>!ids.includes(p.id));
+  ids.forEach(id=>{libSel.delete(id);hist.delete(id)});
+  persist();
+  if(plan&&ids.includes(plan.id))goLibrary();else renderLibrary();
+  snack(`已删除 ${removed.length} 个计划`,{label:'撤销',fn:()=>{
+    pos.sort((a,b)=>a.i-b.i).forEach(({p,i})=>app.plans.splice(Math.min(i,app.plans.length),0,p));
+    persist();if(screen==='library')renderLibrary();snack('已恢复');
+  }});
+}
+function movePlan(id,dir){
+  const i=app.plans.findIndex(p=>p.id===id);if(i<0)return;
+  const j=i+dir;if(j<0||j>=app.plans.length)return;
+  if(app.libSort!=='manual'){app.libSort='manual';snack('已切换为手动排序')}
+  const [p]=app.plans.splice(i,1);app.plans.splice(j,0,p);persist();renderLibrary();
+}
