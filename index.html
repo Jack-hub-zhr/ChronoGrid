@@ -353,7 +353,7 @@ body.lib-selecting #libFab{display:none}
 .tl-row.today .dw{color:var(--primary);font-weight:700}
 .tl-row.wknd .dw{color:var(--on-var)}
 .tl-row.past .tl-date{opacity:.6}
-.tl-track{flex:1;position:relative;background-image:linear-gradient(90deg,var(--hour-line) 1px,transparent 1px),linear-gradient(90deg,var(--half-line) 1px,transparent 1px);background-size:calc(100%/var(--hours)) 100%,calc(100%/(var(--hours)*2)) 100%}
+.tl-track{flex:1;position:relative;touch-action:pan-y;background-image:linear-gradient(90deg,var(--hour-line) 1px,transparent 1px),linear-gradient(90deg,var(--half-line) 1px,transparent 1px);background-size:calc(100%/var(--hours)) 100%,calc(100%/(var(--hours)*2)) 100%}
 .tev{position:absolute;border-radius:5px;background:var(--f);color:var(--t);border-left:3px solid var(--a);display:flex;align-items:center;gap:6px;padding:0 8px;overflow:hidden;cursor:grab;z-index:10;min-width:12px;transition:box-shadow .18s var(--ease),opacity .2s;touch-action:none}
 .tev::after{content:'';position:absolute;inset:0;background:currentColor;opacity:0;pointer-events:none;transition:opacity .15s}
 .tev:hover{box-shadow:var(--e2);z-index:11}
@@ -623,8 +623,8 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
   .brand{padding:6px}
   .appbar-title{display:none}
   #btnToday{padding:0 12px}
-  #btnExportPdf{width:40px;padding:0;border-radius:50%}
-  #btnExportPdf .bl{display:none}
+  #btnExport{padding:0 14px;gap:6px}
+  #btnExport .bl{display:none}
   #btnNewPlan{width:40px;padding:0;border-radius:50%}
   #btnNewPlan .bl{display:none}
   #fab{display:flex}
@@ -647,6 +647,24 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
   .two{grid-template-columns:1fr}
   .dlg-panel{padding:20px 18px}
   .bt-row .d{width:92px}
+}
+.savechip{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--on-dim);height:36px;padding:0 6px;flex:none;white-space:nowrap}
+.savechip .pulse{width:6px;height:6px;border-radius:50%;background:var(--success);flex:none}
+.savechip.saving .pulse{animation:savePulse .6s var(--ease)}
+.catdots{display:flex;gap:9px;flex-wrap:wrap;padding:4px 2px}
+.catdot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .15s var(--ease),opacity .15s}
+.catdot:hover{transform:scale(1.12)}
+.catdot .d{width:16px;height:16px;border-radius:50%;background:var(--cb);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.catdot[data-on="0"]{opacity:.4}
+.catdot[data-on="0"] .d{background:transparent;box-shadow:inset 0 0 0 2px var(--cb)}
+@media (pointer:coarse){
+  .tev-rz{width:14px}
+  .tev-rz::after{opacity:.55;width:4px}
+  .catdot{width:30px;height:30px}
+  .catdot .d{width:18px;height:18px}
+  .ib{width:44px;height:44px}
+  .ib.sm{width:36px;height:36px}
+  .tl-date{padding:0 8px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -686,6 +704,8 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
     </div>
 
     <div class="lib-controls">
+      <span class="savechip" id="libSave"><span class="pulse"></span><span id="libSaveText">本地存储就绪</span></span>
+      <span class="ctl-sep"></span>
       <div class="ctl"><i data-ic="sort"></i><span class="selwrap"><select id="libSort" aria-label="排序方式">
         <option value="manual">手动排序</option><option value="updated">最近更新</option><option value="created">创建时间</option><option value="name">按名称</option><option value="count">日程数量</option>
       </select><i data-ic="expand"></i></span></div>
@@ -747,8 +767,8 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
       <button class="sclear" id="searchClear" title="清除搜索"><i data-ic="close"></i></button>
     </div>
     <button class="ib st" id="btnTheme" title="主题"><i data-ic="auto"></i></button>
-    <button class="btn btn-filled st" id="btnExportPdf" title="导出整个周期为 PDF (Ctrl+P)">
-      <span id="expPdfIcon" style="display:inline-flex"><i data-ic="pdf"></i></span><span class="bl" id="expPdfLabel">导出 PDF</span>
+    <button class="btn btn-filled st" id="btnExport" title="导出：PDF / Word / Excel / ICS / JSON">
+      <span id="expPdfIcon" style="display:inline-flex"><i data-ic="download"></i></span><span class="bl" id="expPdfLabel">导出</span><i data-ic="expand" style="width:16px;height:16px"></i>
     </button>
     <button class="ib st" id="btnMore" title="更多操作"><i data-ic="more"></i></button>
   </header>
@@ -890,7 +910,19 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
   <button id="miDeletePlan" class="danger"><i data-ic="delete"></i>删除本计划…</button>
 </div>
 
+<div class="menu" id="exportMenu" role="menu">
+  <div class="mhead">导出当前周期</div>
+  <button id="exPdf"><i data-ic="pdf"></i>PDF · A4 横向表格</button>
+  <button id="exWord"><i data-ic="download"></i>Word · .docx 表格</button>
+  <button id="exExcel"><i data-ic="download"></i>Excel · .xlsx 表格</button>
+  <div class="sep"></div>
+  <button id="exIcs"><i data-ic="event"></i>日历 · .ics</button>
+  <button id="exJson"><i data-ic="download"></i>本计划 · .json</button>
+</div>
+
 <div class="menu" id="libMenu" role="menu">
+  <button id="lmCleanUnnamed"><i data-ic="delete"></i>清理空的未命名计划…</button>
+  <div class="sep"></div>
   <button id="lmJsonAll"><i data-ic="download"></i>备份全部计划（.json）</button>
   <button id="lmImport"><i data-ic="upload"></i>导入备份（.json）</button>
   <div class="sep"></div>
@@ -1375,23 +1407,29 @@ const H=id=>{if(!hist.has(id))hist.set(id,{u:[],r:[]});return hist.get(id)};
 let lastDragEnd=0;
 const pal=k=>{const c=CATS[k]||CATS.other;return THEME==='dark'?c.D:c.L};
 const ppal=k=>{const c=PCOLORS[k]||PCOLORS.blue;return THEME==='dark'?c.D:c.L};
+const planLive=()=>!!plan&&app.plans.some(p=>p.id===plan.id);
 let persistTimer=null;
 function persist(){
   clearTimeout(persistTimer);
   persistTimer=setTimeout(()=>{
     try{
       localStorage.setItem(KEY,JSON.stringify(app));
-      const s=el('statusSave');s.classList.remove('saving');void s.offsetWidth;s.classList.add('saving');
-      el('statusSaveText').textContent='已自动保存 '+new Date().toTimeString().slice(0,5);
-    }catch(e){el('statusSaveText').textContent='保存失败：浏览器存储不可用'}
+      const t='已自动保存 '+new Date().toTimeString().slice(0,5);
+      ['statusSave','libSave'].forEach(id=>{const n=el(id);if(n){n.classList.remove('saving');void n.offsetWidth;n.classList.add('saving')}});
+      el('statusSaveText').textContent=t;
+      const lt=el('libSaveText');if(lt)lt.textContent=t;
+    }catch(e){
+      el('statusSaveText').textContent='保存失败：浏览器存储不可用';
+      const lt=el('libSaveText');if(lt)lt.textContent='保存失败：存储不可用';
+    }
   },250);
 }
 const touch=()=>{if(plan)plan.updatedAt=Date.now()};
-function pushHistory(){if(!plan)return;const h=H(plan.id);h.u.push(JSON.stringify(plan.events));if(h.u.length>60)h.u.shift();h.r=[];touch();syncHistoryBtns()}
-function undo(){if(!plan)return;const h=H(plan.id);if(!h.u.length)return;h.r.push(JSON.stringify(plan.events));plan.events=JSON.parse(h.u.pop());sel=new Set([...sel].filter(id=>plan.events.some(e=>e.id===id)));touch();render();snack('已撤销')}
-function redo(){if(!plan)return;const h=H(plan.id);if(!h.r.length)return;h.u.push(JSON.stringify(plan.events));plan.events=JSON.parse(h.r.pop());touch();render();snack('已重做')}
-function syncHistoryBtns(){const h=plan?H(plan.id):{u:[],r:[]};el('btnUndo').disabled=!h.u.length;el('btnRedo').disabled=!h.r.length}
-const getEvt=id=>plan?plan.events.find(e=>e.id===id):null;
+function pushHistory(){if(!planLive())return;const h=H(plan.id);h.u.push(JSON.stringify(plan.events));if(h.u.length>60)h.u.shift();h.r=[];touch();syncHistoryBtns()}
+function undo(){if(!planLive())return;const h=H(plan.id);if(!h.u.length)return;h.r.push(JSON.stringify(plan.events));plan.events=JSON.parse(h.u.pop());sel=new Set([...sel].filter(id=>plan.events.some(e=>e.id===id)));touch();render();snack('已撤销')}
+function redo(){if(!planLive())return;const h=H(plan.id);if(!h.r.length)return;h.u.push(JSON.stringify(plan.events));plan.events=JSON.parse(h.r.pop());touch();render();snack('已重做')}
+function syncHistoryBtns(){const h=planLive()?H(plan.id):{u:[],r:[]};el('btnUndo').disabled=!h.u.length;el('btnRedo').disabled=!h.r.length}
+const getEvt=id=>planLive()?plan.events.find(e=>e.id===id):null;
 const mqDark=window.matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(rerender=true){
   THEME=app.theme==='auto'?(mqDark.matches?'dark':'light'):app.theme;
@@ -1580,8 +1618,13 @@ function deletePlans(ids){
   const pos=removed.map(p=>({p,i:app.plans.findIndex(x=>x.id===p.id)}));
   app.plans=app.plans.filter(p=>!ids.includes(p.id));
   ids.forEach(id=>{libSel.delete(id);hist.delete(id)});
+  if(plan&&ids.includes(plan.id)){
+    closeSheet();
+    if(selectMode){selectMode=false;sel.clear();document.body.classList.remove('selecting')}
+    plan=null;
+    goLibrary();
+  }else renderLibrary();
   persist();
-  if(plan&&ids.includes(plan.id))goLibrary();else renderLibrary();
   snack(`已删除 ${removed.length} 个计划`,{label:'撤销',fn:()=>{
     pos.sort((a,b)=>a.i-b.i).forEach(({p,i})=>app.plans.splice(Math.min(i,app.plans.length),0,p));
     persist();if(screen==='library')renderLibrary();snack('已恢复');
@@ -1740,11 +1783,10 @@ function renderCats(){
   if(!plan)return;
   const days=new Set(rangeDays(plan.view).map(fmtD));
   const counts={};plan.events.forEach(e=>{if(days.has(e.date))counts[e.cat]=(counts[e.cat]||0)+1});
-  el('catList').innerHTML=CAT_KEYS.map(k=>{
-    const c=CATS[k],on=plan.catVis[k]!==false;
-    return `<button class="catrow st" data-cat="${k}" data-on="${on?1:0}" style="--cb:${pal(k).a};--cbink:${THEME==='dark'?c.cbD:c.cbL}" title="点击显示/隐藏，双击仅看此类" role="checkbox" aria-checked="${on}">
-      <span class="cb">${ic('check')}</span><span class="cname">${c.n}</span><span class="ccount num">${counts[k]||0}</span></button>`;
-  }).join('');
+  el('catList').innerHTML='<div class="catdots">'+CAT_KEYS.map(k=>{
+    const on=plan.catVis[k]!==false;
+    return `<button class="catdot st" data-cat="${k}" data-on="${on?1:0}" style="--cb:${pal(k).a}" role="checkbox" aria-checked="${on}" title="${CATS[k].n} · ${counts[k]||0} 项（点击显示/隐藏，双击仅看此类）"><span class="d"></span></button>`;
+  }).join('')+'</div>';
 }
 function renderChips(){
   el('viewChips').innerHTML=app.savedViews.map(v=>
@@ -1864,6 +1906,7 @@ function syncSheet(){
   el('shMeta').innerHTML=`所属计划：${esc(plan.name)}<br>${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 · ${WD[d.getDay()]} · 第 ${isoWeek(d)} 周<br>创建于 ${new Date(e.createdAt||Date.now()).toLocaleString('zh-CN')}`;
 }
 function render(opts={}){
+  if(plan&&!planLive())plan=null;
   if(!plan)return;
   syncControls();updateTitle();renderTimeline(opts);
   renderCalendar();renderCats();renderChips();renderList();renderStats();renderBulk();renderStatus();syncSheet();
@@ -2222,7 +2265,7 @@ function applyBatch(){
   }});
 }
 const tlWrap=el('tlWrap'),tlInner=el('tlInner');
-let drag=null,hoverEl=null,hoverRaf=false;
+let drag=null,hoverEl=null,hoverRaf=false,touchArm=null;
 function trackRect(){const t=$('#tlInner .tl-track');return t?t.getBoundingClientRect():null}
 function minuteFromX(x){
   const r=trackRect();if(!r)return 0;
@@ -2261,6 +2304,24 @@ function placeGhost(g,track,s,e){
   g.style.left=(clamp(s,h0*60,h1*60)-h0*60)/total*100+'%';
   g.style.width=Math.max(.6,(clamp(e,h0*60,h1*60)-clamp(s,h0*60,h1*60))/total*100)+'%';
 }
+function disarmTouch(){if(touchArm){clearTimeout(touchArm.timer);touchArm=null}}
+function armTouch(e,row){
+  disarmTouch();
+  const x=e.clientX,y=e.clientY;
+  touchArm={x,y,timer:setTimeout(()=>{
+    touchArm=null;
+    if(!planLive())return;
+    const[h0,h1]=rangeBounds();
+    const m=snapMin(minuteFromX(x));
+    drag={type:'create',date:row.dataset.date,anchor:m,cur:clamp(m+60,h0*60,h1*60),moved:true,lp:true,pid:e.pointerId,
+      startX:x,startY:y,lastX:x,lastY:y,row,ghost:makeGhost('create','meeting'),raf:0};
+    document.body.classList.add('dragging');hideHover();
+    updateGhost();
+    drag.raf=requestAnimationFrame(autoTick);
+    if(navigator.vibrate)try{navigator.vibrate(18)}catch(_){}
+  },320)};
+}
+tlInner.addEventListener('touchmove',e=>{if(drag&&drag.moved&&e.cancelable)e.preventDefault()},{passive:false});
 tlInner.addEventListener('pointerdown',e=>{
   if(!plan||screen!=='planner')return;
   if(e.button!==0&&e.pointerType==='mouse')return;
@@ -2274,7 +2335,7 @@ tlInner.addEventListener('pointerdown',e=>{
     tlInner.setPointerCapture(e.pointerId);e.preventDefault();
   }else{
     if(e.target.closest('.tl-date'))return;
-    if(e.pointerType==='touch')return;
+    if(e.pointerType==='touch'){armTouch(e,row);return}
     const m=snapMin(minuteFromX(e.clientX));
     drag={type:'create',date:row.dataset.date,anchor:m,cur:m,moved:false,pid:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,row,ghost:null,raf:0};
     tlInner.setPointerCapture(e.pointerId);e.preventDefault();
@@ -2282,6 +2343,7 @@ tlInner.addEventListener('pointerdown',e=>{
   drag.raf=requestAnimationFrame(autoTick);
 });
 tlInner.addEventListener('pointermove',e=>{
+  if(touchArm&&Math.hypot(e.clientX-touchArm.x,e.clientY-touchArm.y)>10)disarmTouch();
   if(!plan)return;
   if(!drag){
     if(e.pointerType==='touch'||hoverRaf)return;
@@ -2363,6 +2425,7 @@ function commitDrag(){
   }
 }
 tlInner.addEventListener('pointerup',e=>{
+  disarmTouch();
   if(!drag||e.pointerId!==drag.pid)return;
   const d=drag;
   if(!d.moved){
@@ -2371,9 +2434,9 @@ tlInner.addEventListener('pointerup',e=>{
     cleanupDrag();
   }else{commitDrag();cleanupDrag()}
 });
-tlInner.addEventListener('pointercancel',()=>{cleanupDrag();render()});
+tlInner.addEventListener('pointercancel',()=>{disarmTouch();cleanupDrag();render()});
 tlInner.addEventListener('lostpointercapture',()=>{if(drag&&!drag.moved)cleanupDrag()});
-tlInner.addEventListener('pointerleave',hideHover);
+tlInner.addEventListener('pointerleave',()=>{disarmTouch();hideHover()});
 tlInner.addEventListener('dblclick',e=>{
   if(!plan||Date.now()-lastDragEnd<350||e.target.closest('.tev'))return;
   const row=e.target.closest('.tl-row');if(!row||e.target.closest('.tl-date'))return;
@@ -2387,7 +2450,7 @@ tlInner.addEventListener('keydown',e=>{
 tlWrap.addEventListener('scroll',()=>{hideHover();closeMenus()},{passive:true});
 function openDlg(id){closeMenus();lastFocus=document.activeElement;currentDlg=id;el(id).classList.add('open');setTimeout(()=>{const f=el(id).querySelector('[data-autofocus]')||el(id).querySelector('input,button');if(f)f.focus()},80)}
 function closeDlg(){if(!currentDlg)return;el(currentDlg).classList.remove('open');currentDlg=null;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
-function closeMenus(){['moreMenu','libMenu','cardMenu'].forEach(i=>el(i).classList.remove('open'))}
+function closeMenus(){['moreMenu','libMenu','cardMenu','exportMenu'].forEach(i=>el(i).classList.remove('open'))}
 function placeMenu(menuId,btn){
   const m=el(menuId);m.classList.add('open');
   const r=btn.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
@@ -2745,7 +2808,7 @@ function bind(){
     showConfirm({title:'清空本计划日程？',body:`将删除「${plan.name}」的全部 ${plan.events.length} 项日程，可撤销。`,okLabel:'清空',fn:()=>{pushHistory();plan.events=[];sel.clear();closeSheet();render();snack('已清空本计划日程',{label:'撤销',fn:undo})}});
   });
   on('miDeletePlan','click',()=>{closeMenus();const p=plan;if(!p)return;showConfirm({title:`删除「${p.name}」？`,body:'计划及其全部日程将被删除，可在提示条中撤销。',okLabel:'删除',fn:()=>deletePlans([p.id])})});
-  document.addEventListener('click',e=>{if(!e.target.closest('.menu')&&!e.target.closest('#btnMore')&&!e.target.closest('#btnLibMore')&&!e.target.closest('[data-more]'))closeMenus()});
+  document.addEventListener('click',e=>{if(!e.target.closest('.menu')&&!e.target.closest('#btnMore')&&!e.target.closest('#btnLibMore')&&!e.target.closest('#btnExport')&&!e.target.closest('[data-more]'))closeMenus()});
   el('libBody').addEventListener('scroll',closeMenus,{passive:true});
   on('fileInput','change',importJSON);
   const setCal=(y,m)=>{if(y<1||y>9999){snack('年份范围 0001–9999');return}calMonth=mkDate(y,m+1,1);renderCalendar()};
@@ -2769,8 +2832,8 @@ function bind(){
     }
     if(innerWidth<=1160)closeSide();
   });
-  el('catList').addEventListener('click',e=>{const r=e.target.closest('.catrow');if(!r)return;const k=r.dataset.cat;plan.catVis[k]=plan.catVis[k]===false;render()});
-  el('catList').addEventListener('dblclick',e=>{const r=e.target.closest('.catrow');if(!r)return;CAT_KEYS.forEach(k=>plan.catVis[k]=k===r.dataset.cat);render();snack(`仅显示「${CATS[r.dataset.cat].n}」，点「全部显示」恢复`)});
+  el('catList').addEventListener('click',e=>{const r=e.target.closest('.catdot');if(!r)return;const k=r.dataset.cat;plan.catVis[k]=plan.catVis[k]===false;render()});
+  el('catList').addEventListener('dblclick',e=>{const r=e.target.closest('.catdot');if(!r)return;CAT_KEYS.forEach(k=>plan.catVis[k]=k===r.dataset.cat);render();snack(`仅显示「${CATS[r.dataset.cat].n}」，点「全部显示」恢复`)});
   on('catAll','click',()=>{CAT_KEYS.forEach(k=>plan.catVis[k]=true);render()});
   on('listSort','change',e=>{app.sort=e.target.value;renderList();persist()});
   el('evtList').addEventListener('click',e=>{
@@ -2809,7 +2872,18 @@ function bind(){
   });
   on('bulkDel','click',()=>deleteEvents([...sel],`已删除 ${sel.size} 项日程`));
   on('bulkDone','click',exitSelect);
-  on('btnExportPdf','click',()=>exportPDF());
+  on('btnExport','click',e=>{e.stopPropagation();closeMenus();placeMenu('exportMenu',e.currentTarget)});
+  on('exPdf','click',()=>{closeMenus();exportPDF()});
+  on('exWord','click',()=>{closeMenus();exportWord()});
+  on('exExcel','click',()=>{closeMenus();exportExcel()});
+  on('exIcs','click',()=>{closeMenus();exportICS()});
+  on('exJson','click',()=>{closeMenus();exportJSONPlan()});
+  on('lmCleanUnnamed','click',()=>{
+    closeMenus();
+    const junk=app.plans.filter(x=>/^未命名计划/.test(x.name)&&x.events.length===0);
+    if(!junk.length){snack('没有空的未命名计划需要清理');return}
+    showConfirm({title:`清理 ${junk.length} 个空的未命名计划？`,body:'仅删除名称为「未命名计划…」且没有任何日程的计划，可在提示条中撤销。',okLabel:'清理',fn:()=>deletePlans(junk.map(x=>x.id))});
+  });
   on('pfClose','click',closePrintFallback);
   on('pfPrint','click',()=>window.print());
   document.addEventListener('keydown',e=>{
@@ -2818,7 +2892,7 @@ function bind(){
     if(e.key==='Escape'){
       if(drag){cleanupDrag();render();return}
       if(currentDlg){closeDlg();return}
-      if(el('moreMenu').classList.contains('open')||el('libMenu').classList.contains('open')||el('cardMenu').classList.contains('open')){closeMenus();return}
+      if($$('.menu.open').length){closeMenus();return}
       if(el('printFallback').classList.contains('open')){closePrintFallback();return}
       if(sheetId){closeSheet();return}
       if(selectMode){exitSelect();return}
@@ -3113,9 +3187,9 @@ function buildPages(p){
   });
 }
 function setPdfLoading(onoff,label){
-  const b=el('btnExportPdf');b.disabled=onoff;
+  const b=el('btnExport');b.disabled=onoff;
   el('expPdfIcon').innerHTML=onoff?'<span class="spin"></span>':ic('pdf');
-  el('expPdfLabel').textContent=onoff?(label||'生成中…'):'导出 PDF';
+  el('expPdfLabel').textContent=onoff?(label||'生成中…'):'导出';
 }
 function openPrintFallback(nodes){const sc=el('pfScroll');sc.innerHTML='';nodes.forEach(n=>sc.appendChild(n));el('printFallback').classList.add('open')}
 function closePrintFallback(){el('printFallback').classList.remove('open');el('pfScroll').innerHTML=''}
