@@ -3018,7 +3018,7 @@ function dlBin(name,bytes,mime){
 }
 function exportRows(p){
   return [...p.events].sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start)
-    .map(e=>({date:e.date,wd:WD[parseD(e.date).getDay()],s:min2str(e.start),e:min2str(e.end),min:Math.max(0,e.end-e.start),cat:CATS[e.cat]?CATS[e.cat].n:'其他',catKey:CATS[e.cat]?e.cat:'other',title:dispTitle(e),note:e.note||''}));
+    .map(e=>({date:e.date,wd:WD[parseD(e.date).getDay()],s:min2str(e.start),e:min2str(e.end),min:Math.max(0,e.end-e.start),cat:CATS[e.cat]?CATS[e.cat].n:'灰色',catKey:CATS[e.cat]?e.cat:'other',title:dispTitle(e),note:e.note||''}));
 }
 const EXPORT_HEAD=['日期','星期','开始','结束','时长','颜色','日程','备注'];
 function exportWord(target){
