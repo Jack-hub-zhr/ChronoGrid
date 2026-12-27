@@ -2561,6 +2561,8 @@ function bind(){
     const b=e.target.closest('[data-parity]');if(!b)return;
     bt.parity=b.dataset.parity;btUpdate();
   });
+    el('cfOk').addEventListener('click',()=>{const f=confirmFn;confirmFn=null;closeDlg();if(f)f()});
+  el('cfCancel').addEventListener('click',()=>{confirmFn=null;closeDlg()});
   el('btWdRow').addEventListener('click',e=>{
     const b=e.target.closest('[data-wd]');if(!b)return;
     const g=+b.dataset.wd;
