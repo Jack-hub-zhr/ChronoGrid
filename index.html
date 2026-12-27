@@ -473,14 +473,15 @@ body.sheet-open #sheetScrim{opacity:1;pointer-events:auto}
 .snack .act:hover{background:rgba(128,128,128,.14)}
 .dlg{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
 .dlg.open{display:flex}
-.dlg-scrim{position:absolute;inset:0;background:var(--scrim);animation:fadeIn .25s var(--ease)}
-@keyframes fadeIn{from{opacity:0}}
-.dlg-panel{position:relative;width:min(560px,100%);max-height:86dvh;overflow-y:auto;background:var(--s2);border-radius:28px;padding:24px;box-shadow:var(--e3);animation:dlgIn .3s var(--ease-decel)}
-@keyframes dlgIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+.dlg-scrim{position:absolute;inset:0;z-index:0;background:var(--scrim);animation:fadeIn .22s var(--ease)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.dlg-panel{position:relative;z-index:1;display:flex;flex-direction:column;width:min(560px,100%);max-height:86dvh;overflow:hidden;background:var(--s2);border-radius:28px;box-shadow:var(--e3);animation:dlgIn .24s var(--ease-decel)}
+.dlg-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px 24px 6px}
+@keyframes dlgIn{from{opacity:0}to{opacity:1}}
 .dlg-panel h2{font-size:22px;font-weight:400;margin-bottom:10px}
 .dlg-panel .sub{font-size:13px;color:var(--on-var);line-height:1.7;margin-bottom:16px}
-.dlg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;position:sticky;bottom:-24px;background:var(--s2);padding:14px 0 4px;border-top:1px solid var(--hair-soft)}
-.dlg-x{position:absolute;top:14px;right:14px}
+.dlg-actions{flex:none;display:flex;justify-content:flex-end;gap:8px;padding:14px 24px 18px;border-top:1px solid var(--hair-soft);background:var(--s2)}
+.dlg-x{position:absolute;top:12px;right:12px;z-index:2}
 .dlg-panel .ofield label{background:var(--s2)}
 .help-cols{display:grid;grid-template-columns:1.15fr 1fr;gap:22px}
 .help-cols h3{font-size:12px;font-weight:500;letter-spacing:1.5px;color:var(--primary);margin-bottom:10px}
@@ -666,6 +667,8 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
   .ib.sm{width:36px;height:36px}
   .tl-date{padding:0 8px}
 }
+@media (max-width:760px){.dlg-scroll{padding:20px 18px 6px}.dlg-actions{padding:12px 18px 16px}}
+@media (pointer:coarse){.dlg-actions .btn{height:44px;padding:0 20px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -822,7 +825,7 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
         </div>
         <div class="sec-h" style="margin-top:14px"><span class="sec-t">月度负荷</span></div>
         <div class="bars" id="stBars"></div>
-        <div class="sec-h" style="margin-top:14px"><span class="sec-t">分类占比</span></div>
+        <div class="sec-h" style="margin-top:14px"><span class="sec-t">颜色占比</span></div>
         <div class="share" id="stShare"></div>
         <div class="share-lg" id="stShareLg"></div>
       </div>
@@ -954,7 +957,7 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
   </div>
   <div class="sh-body">
     <div class="field ofield"><input type="text" id="shTitle" maxlength="60" placeholder=" "><label for="shTitle">添加标题</label></div>
-    <div class="field"><span class="flabel">分类与颜色</span><div class="sh-cats" id="shCats"></div></div>
+    <div class="field"><span class="flabel">颜色</span><div class="sh-cats" id="shCats"></div></div>
     <div class="field"><span class="flabel">日期（任意年份 0001–9999）</span><div class="sfield"><input type="date" id="shDate" min="0001-01-01" max="9999-12-31"></div></div>
     <div class="field">
       <span class="flabel">时间</span>
@@ -983,7 +986,7 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
 
 <div class="bulkbar" id="bulkBar">
   <span class="info" id="bulkInfo"></span>
-  <div id="bulkDots" title="批量修改分类颜色"></div>
+  <div id="bulkDots" title="批量修改颜色"></div>
   <button class="bbtn st" id="bulkAll">全选可见</button>
   <button class="bbtn st" id="bulkBatch"><i data-ic="repeat"></i>应用到多天</button>
   <button class="bbtn danger st" id="bulkDel">删除</button>
@@ -1001,8 +1004,8 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
 
 <div class="dlg" id="dlgBatch" role="dialog" aria-modal="true" aria-label="批量应用到多天">
   <div class="dlg-scrim"></div>
-  <div class="dlg-panel" style="width:min(700px,100%)">
-    <button class="ib st dlg-x" id="btClose"><i data-ic="close"></i></button>
+  <div class="dlg-panel" style="width:min(700px,100%)"><button class="ib st dlg-x" id="btClose"><i data-ic="close"></i></button><div class="dlg-scroll">
+    
     <h2>批量应用到多天</h2>
     <p class="sub">选定要复制的日程，再选定哪些天 —— 时长、时段位置、颜色与备注会统一到每一天。<b>必须指定结束日期。</b></p>
 
@@ -1074,17 +1077,16 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
       <div class="bt-list" id="btList"></div>
     </div>
 
-    <div class="dlg-actions">
+    </div><div class="dlg-actions">
       <button class="btn btn-text st" id="btCancel">取消</button>
       <button class="btn btn-filled st" id="btApply"><i data-ic="doneAll"></i><span id="btApplyLabel">应用</span></button>
-    </div>
-  </div>
+    </div></div>
 </div>
 
 <div class="dlg" id="dlgHelp" role="dialog" aria-modal="true">
   <div class="dlg-scrim"></div>
-  <div class="dlg-panel">
-    <button class="ib st dlg-x" id="dlgHelpClose"><i data-ic="close"></i></button>
+  <div class="dlg-panel"><button class="ib st dlg-x" id="dlgHelpClose"><i data-ic="close"></i></button><div class="dlg-scroll">
+    
     <h2>快速写入与快捷键</h2>
     <p class="sub">纵轴日期、横轴时间，一个周期最长 731 天，日期支持任意年份（0001–9999）。</p>
     <div class="help-cols">
@@ -1096,7 +1098,7 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
           <button class="syn st" data-q="2027-01-02 10:00-12:00 周末阅读 每周末 至20270320"><code>… 10:00-12:00 周末阅读 每周末 至20270320</code><span>只落到周六周日</span></button>
           <button class="syn st" data-q="2027-01-04 19:00-20:00 健身 每周一三五 至2027-02-28"><code>… 19:00-20:00 健身 每周一三五 至2027-02-28</code><span>自定义周几 + 结束日期</span></button>
           <button class="syn st" data-q="明天 7点半-8点半 晨跑"><code>明天 7点半-8点半 晨跑</code><span>相对日期 + 中文时间</span></button>
-          <button class="syn st" data-q="周五 20:00-22:00 电影之夜 #生活"><code>周五 20:00-22:00 电影之夜 #生活</code><span>#分类 指定颜色</span></button>
+          <button class="syn st" data-q="周五 20:00-22:00 电影之夜 #黄色"><code>周五 20:00-22:00 电影之夜 #黄色</code><span>#颜色 指定颜色</span></button>
         </div>
         <h3 style="margin-top:16px">批量应用</h3>
         <div class="krow"><span>工具条「批量应用」或按 <kbd>B</kbd></span></div>
@@ -1127,13 +1129,12 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
       </div>
     </div>
     <p class="help-note">「导出 PDF」按 A4 横向分页输出整个周期。批量应用与重复写入都必须指定结束日期，单次最多 4000 项操作，完成后随时可撤销。跨天日程请拆成两天。</p>
-    <div class="dlg-actions"><button class="btn btn-text st" id="dlgHelpOk">知道了</button></div>
-  </div>
+    </div><div class="dlg-actions"><button class="btn btn-text st" id="dlgHelpOk">知道了</button></div></div>
 </div>
 
 <div class="dlg" id="dlgPlan" role="dialog" aria-modal="true">
   <div class="dlg-scrim"></div>
-  <div class="dlg-panel" style="width:min(440px,100%)">
+  <div class="dlg-panel" style="width:min(440px,100%)"><div class="dlg-scroll">
     <h2>计划设置</h2>
     <p class="sub">名称与颜色会显示在计划库卡片和编辑器顶部。</p>
     <div class="ofield" style="margin-bottom:18px"><input type="text" id="planName" maxlength="30" placeholder=" " data-autofocus><label for="planName">计划名称</label></div>
@@ -1146,16 +1147,15 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
       <button data-theme="light" class="st"><i data-ic="sun"></i>浅色</button>
       <button data-theme="dark" class="st"><i data-ic="moon"></i>深色</button>
     </div>
-    <div class="dlg-actions">
+    </div><div class="dlg-actions">
       <button class="btn btn-text st" id="planCancel">取消</button>
       <button class="btn btn-filled st" id="planOk">保存</button>
-    </div>
-  </div>
+    </div></div>
 </div>
 
 <div class="dlg" id="dlgRange" role="dialog" aria-modal="true">
   <div class="dlg-scrim"></div>
-  <div class="dlg-panel" style="width:min(460px,100%)">
+  <div class="dlg-panel" style="width:min(460px,100%)"><div class="dlg-scroll">
     <h2>计划周期</h2>
     <p class="sub">纵轴的日期范围。一次可铺开数月，单个周期最长 731 天。</p>
     <div class="two">
@@ -1177,37 +1177,34 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
       <button class="st" data-q="year">今年 1 月 1 日起</button>
     </div>
     <p class="sub" id="rgInfo" style="margin-top:16px;margin-bottom:0"></p>
-    <div class="dlg-actions">
+    </div><div class="dlg-actions">
       <button class="btn btn-text st" id="rgCancel">取消</button>
       <button class="btn btn-filled st" id="rgOk">应用</button>
-    </div>
-  </div>
+    </div></div>
 </div>
 
 <div class="dlg" id="dlgSave" role="dialog" aria-modal="true">
   <div class="dlg-scrim"></div>
-  <div class="dlg-panel" style="width:min(420px,100%)">
+  <div class="dlg-panel" style="width:min(420px,100%)"><div class="dlg-scroll">
     <h2>保存当前视图</h2>
-    <p class="sub">保存跨度、行高、时间刻度、时段与分类过滤，便于随时切换。</p>
+    <p class="sub">保存跨度、行高、时间刻度、时段与颜色过滤，便于随时切换。</p>
     <div class="ofield"><input type="text" id="saveName" maxlength="14" placeholder=" " data-autofocus><label for="saveName">视图名称</label></div>
-    <div class="dlg-actions">
+    </div><div class="dlg-actions">
       <button class="btn btn-text st" id="saveCancel">取消</button>
       <button class="btn btn-filled st" id="saveOk">保存</button>
-    </div>
-  </div>
+    </div></div>
 </div>
 
 <div class="dlg" id="dlgConfirm" role="dialog" aria-modal="true">
   <div class="dlg-scrim"></div>
-  <div class="dlg-panel" style="width:min(400px,100%)">
+  <div class="dlg-panel" style="width:min(400px,100%)"><div class="dlg-scroll">
     <div id="cfIcon"><i data-ic="delete"></i></div>
     <h2 id="cfTitle"></h2>
     <p class="sub" id="cfBody"></p>
-    <div class="dlg-actions">
+    </div><div class="dlg-actions">
       <button class="btn btn-text st" id="cfCancel">取消</button>
       <button class="btn btn-text danger st" id="cfOk" data-autofocus>确定</button>
-    </div>
-  </div>
+    </div></div>
 </div>
 
 <div id="printFallback">
@@ -1267,17 +1264,18 @@ moon:'M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1
 };
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${ICONS[n]||ICONS.check}"/></svg>`;
 const CATS={
-  meeting:{n:'会议',D:{f:'#004A77',t:'#C2E7FF',a:'#4FC3F7'},L:{f:'#DCF2FE',t:'#01579B',a:'#039BE5'},P:{f:'#DCF2FE',t:'#01579B',a:'#039BE5'},cbD:'#082433',cbL:'#FFFFFF'},
-  work:   {n:'工作',D:{f:'#303F9F',t:'#E8EAF6',a:'#7986CB'},L:{f:'#E8EAF6',t:'#1A237E',a:'#3F51B5'},P:{f:'#E8EAF6',t:'#1A237E',a:'#3F51B5'},cbD:'#111318',cbL:'#FFFFFF'},
-  study:  {n:'学习',D:{f:'#4A148C',t:'#F3E5F5',a:'#CE93D8'},L:{f:'#F3E5F5',t:'#6A1B9A',a:'#8E24AA'},P:{f:'#F3E5F5',t:'#6A1B9A',a:'#8E24AA'},cbD:'#111318',cbL:'#FFFFFF'},
-  sport:  {n:'运动',D:{f:'#0D652D',t:'#C4EED0',a:'#5BD98A'},L:{f:'#E6F4EA',t:'#0D652D',a:'#1E8E3E'},P:{f:'#E6F4EA',t:'#0D652D',a:'#34A853'},cbD:'#06290F',cbL:'#FFFFFF'},
-  life:   {n:'生活',D:{f:'#574300',t:'#FDD663',a:'#FBBC04'},L:{f:'#FEF7E0',t:'#8A5A00',a:'#F9AB00'},P:{f:'#FEF7E0',t:'#8A5A00',a:'#F9AB00'},cbD:'#2A1E00',cbL:'#2A1E00'},
-  rest:   {n:'休息',D:{f:'#004D40',t:'#B2DFDB',a:'#4DB6AC'},L:{f:'#E0F2F1',t:'#00695C',a:'#009688'},P:{f:'#E0F2F1',t:'#00695C',a:'#009688'},cbD:'#04302B',cbL:'#FFFFFF'},
-  urgent: {n:'重要',D:{f:'#8C1D18',t:'#F9DEDC',a:'#F28B82'},L:{f:'#FCE8E6',t:'#B3261E',a:'#EA4335'},P:{f:'#FCE8E6',t:'#B3261E',a:'#EA4335'},cbD:'#FFFFFF',cbL:'#FFFFFF'},
-  other:  {n:'其他',D:{f:'#3C4043',t:'#E8EAED',a:'#9AA0A6'},L:{f:'#F1F3F4',t:'#3C4043',a:'#5F6368'},P:{f:'#F1F3F4',t:'#3C4043',a:'#5F6368'},cbD:'#131314',cbL:'#FFFFFF'},
+  meeting:{n:'蓝色',D:{f:'#004A77',t:'#C2E7FF',a:'#4FC3F7'},L:{f:'#DCF2FE',t:'#01579B',a:'#039BE5'},P:{f:'#DCF2FE',t:'#01579B',a:'#039BE5'},cbD:'#082433',cbL:'#FFFFFF'},
+  work:   {n:'靛蓝',D:{f:'#303F9F',t:'#E8EAF6',a:'#7986CB'},L:{f:'#E8EAF6',t:'#1A237E',a:'#3F51B5'},P:{f:'#E8EAF6',t:'#1A237E',a:'#3F51B5'},cbD:'#111318',cbL:'#FFFFFF'},
+  study:  {n:'紫色',D:{f:'#4A148C',t:'#F3E5F5',a:'#CE93D8'},L:{f:'#F3E5F5',t:'#6A1B9A',a:'#8E24AA'},P:{f:'#F3E5F5',t:'#6A1B9A',a:'#8E24AA'},cbD:'#111318',cbL:'#FFFFFF'},
+  sport:  {n:'绿色',D:{f:'#0D652D',t:'#C4EED0',a:'#5BD98A'},L:{f:'#E6F4EA',t:'#0D652D',a:'#1E8E3E'},P:{f:'#E6F4EA',t:'#0D652D',a:'#34A853'},cbD:'#06290F',cbL:'#FFFFFF'},
+  life:   {n:'黄色',D:{f:'#574300',t:'#FDD663',a:'#FBBC04'},L:{f:'#FEF7E0',t:'#8A5A00',a:'#F9AB00'},P:{f:'#FEF7E0',t:'#8A5A00',a:'#F9AB00'},cbD:'#2A1E00',cbL:'#2A1E00'},
+  rest:   {n:'青色',D:{f:'#004D40',t:'#B2DFDB',a:'#4DB6AC'},L:{f:'#E0F2F1',t:'#00695C',a:'#009688'},P:{f:'#E0F2F1',t:'#00695C',a:'#009688'},cbD:'#04302B',cbL:'#FFFFFF'},
+  urgent: {n:'红色',D:{f:'#8C1D18',t:'#F9DEDC',a:'#F28B82'},L:{f:'#FCE8E6',t:'#B3261E',a:'#EA4335'},P:{f:'#FCE8E6',t:'#B3261E',a:'#EA4335'},cbD:'#FFFFFF',cbL:'#FFFFFF'},
+  other:  {n:'灰色',D:{f:'#3C4043',t:'#E8EAED',a:'#9AA0A6'},L:{f:'#F1F3F4',t:'#3C4043',a:'#5F6368'},P:{f:'#F1F3F4',t:'#3C4043',a:'#5F6368'},cbD:'#131314',cbL:'#FFFFFF'},
 };
 const CAT_KEYS=Object.keys(CATS);
-const CAT_BY_NAME=Object.fromEntries(CAT_KEYS.map(k=>[CATS[k].n,k]));
+const CAT_ALIAS={会议:'meeting',工作:'work',学习:'study',运动:'sport',生活:'life',休息:'rest',重要:'urgent',其他:'other'};
+const CAT_BY_NAME=Object.assign({},CAT_ALIAS,Object.fromEntries(CAT_KEYS.map(k=>[CATS[k].n,k])));
 const PCOLORS={
   blue:{n:'孔雀蓝',c1:'#039BE5',c2:'#4285F4',D:{f:'#004A77',t:'#C2E7FF'},L:{f:'#D3E3FD',t:'#041E49'}},
   indigo:{n:'蓝莓',c1:'#3F51B5',c2:'#7986CB',D:{f:'#303F9F',t:'#E8EAF6'},L:{f:'#E8EAF6',t:'#1A237E'}},
@@ -1785,7 +1783,7 @@ function renderCats(){
   const counts={};plan.events.forEach(e=>{if(days.has(e.date))counts[e.cat]=(counts[e.cat]||0)+1});
   el('catList').innerHTML='<div class="catdots">'+CAT_KEYS.map(k=>{
     const on=plan.catVis[k]!==false;
-    return `<button class="catdot st" data-cat="${k}" data-on="${on?1:0}" style="--cb:${pal(k).a}" role="checkbox" aria-checked="${on}" title="${CATS[k].n} · ${counts[k]||0} 项（点击显示/隐藏，双击仅看此类）"><span class="d"></span></button>`;
+    return `<button class="catdot st" data-cat="${k}" data-on="${on?1:0}" style="--cb:${pal(k).a}" role="checkbox" aria-checked="${on}" title="${CATS[k].n} · ${counts[k]||0} 项（点击显示/隐藏，双击仅看此色）"><span class="d"></span></button>`;
   }).join('')+'</div>';
 }
 function renderChips(){
@@ -1861,7 +1859,7 @@ function renderStatus(){
   let hint='';
   if(!vis.length){
     if(q)hint=`没有匹配「${q}」的日程`;
-    else if(inRange.length)hint=`本周期 ${inRange.length} 项被分类过滤隐藏 · 点侧栏「全部显示」恢复`;
+    else if(inRange.length)hint=`本周期 ${inRange.length} 项被颜色过滤隐藏 · 点侧栏「全部显示」恢复`;
     else hint='在任意一行上横向拖拽即可创建 · 按 B 可把日程批量统一到多天';
   }
   el('statusHint').textContent=hint;
@@ -1951,7 +1949,7 @@ function parseQuick(raw){
   if(rec)s=rec.rest;
   s=s.replace(/(\d{1,2})点半/g,'$1:30').replace(/(\d{1,2})点(?=[-0-9\s]|$)/g,'$1:00');
   let date=null,start=null,end=null,cat=null,warn='';
-  let m=s.match(/#(工作|会议|学习|运动|生活|休息|重要|其他)/);
+  let m=s.match(/#(蓝色|靛蓝|紫色|绿色|黄色|青色|红色|灰色|会议|工作|学习|运动|生活|休息|重要|其他)/);
   if(m){cat=CAT_BY_NAME[m[1]];s=s.replace(m[0],' ')}
   const mk=(y,mo,da)=>validYMD(y,mo,da)?fmtD(mkDate(y,mo,da)):null;
   if(m=s.match(/(^|[^\d])(\d{4})[-/年.](\d{1,2})[-/月.](\d{1,2})日?(?!\d)/)){date=mk(+m[2],+m[3],+m[4]);s=s.replace(m[0],m[1]||' ');if(!date)return{ok:false,err:'日期无效（年份 0001–9999）'}}
@@ -2448,7 +2446,7 @@ tlInner.addEventListener('keydown',e=>{
   if(e.key==='Enter'){const t=e.target.closest('.tev');if(t){e.preventDefault();openSheet(t.dataset.id)}}
 });
 tlWrap.addEventListener('scroll',()=>{hideHover();closeMenus()},{passive:true});
-function openDlg(id){closeMenus();lastFocus=document.activeElement;currentDlg=id;el(id).classList.add('open');setTimeout(()=>{const f=el(id).querySelector('[data-autofocus]')||el(id).querySelector('input,button');if(f)f.focus()},80)}
+function openDlg(id){closeMenus();lastFocus=document.activeElement;currentDlg=id;el(id).classList.add('open');setTimeout(()=>{const f=el(id).querySelector('[data-autofocus]')||el(id).querySelector('.dlg-actions button');if(f)f.focus()},80)}
 function closeDlg(){if(!currentDlg)return;el(currentDlg).classList.remove('open');currentDlg=null;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 function closeMenus(){['moreMenu','libMenu','cardMenu','exportMenu'].forEach(i=>el(i).classList.remove('open'))}
 function placeMenu(menuId,btn){
@@ -3022,7 +3020,7 @@ function exportRows(p){
   return [...p.events].sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start)
     .map(e=>({date:e.date,wd:WD[parseD(e.date).getDay()],s:min2str(e.start),e:min2str(e.end),min:Math.max(0,e.end-e.start),cat:CATS[e.cat]?CATS[e.cat].n:'其他',catKey:CATS[e.cat]?e.cat:'other',title:dispTitle(e),note:e.note||''}));
 }
-const EXPORT_HEAD=['日期','星期','开始','结束','时长','分类','日程','备注'];
+const EXPORT_HEAD=['日期','星期','开始','结束','时长','颜色','日程','备注'];
 function exportWord(target){
   const p=target||plan;
   if(!p){snack('请先打开一个计划');return}
