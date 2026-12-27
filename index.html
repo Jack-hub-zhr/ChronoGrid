@@ -296,24 +296,6 @@ body.lib-selecting #libFab{display:none}
 #sideScrim{display:none}
 #main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
 #toolbar{flex:none;padding:12px 16px 10px;display:flex;flex-direction:column;gap:8px}
-.quick{display:flex;align-items:center;gap:10px;height:50px;padding:0 8px 0 16px;border-radius:25px;background:var(--s2);transition:background .2s,box-shadow .2s}
-.quick:focus-within{background:var(--s3);box-shadow:var(--e1)}
-.quick .spark{color:var(--primary);display:flex;flex:none}
-.quick.zap .spark{animation:zap .45s var(--ease-decel)}
-@keyframes zap{40%{transform:scale(1.35) rotate(15deg)}}
-#quickInput{flex:1;min-width:0;background:none;border:none;height:100%;font-size:14.5px}
-#quickInput:focus{outline:none}
-#quickInput::placeholder{color:var(--on-dim)}
-.quick kbd{flex:none}
-#btnQuick{height:34px;padding:0 16px;border-radius:17px;background:var(--primary);color:var(--on-primary);font-size:13px;font-weight:500;flex:none}
-#quickPreview{min-height:20px;font-size:12px;color:var(--on-dim);display:flex;align-items:center;gap:8px;padding:0 6px;flex-wrap:wrap}
-#quickPreview .pv{display:inline-flex;align-items:center;gap:8px;padding:3px 10px;border-radius:8px;background:var(--s1);color:var(--on-var);animation:menuIn .2s var(--ease-decel)}
-#quickPreview .pv .dot{width:8px;height:8px;border-radius:2px;flex:none}
-#quickPreview .pv b{color:var(--on);font-weight:500}
-#quickPreview .rep{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:8px;background:var(--primary-c);color:var(--on-primary-c);font-weight:500}
-#quickPreview .rep .ic{width:13px;height:13px}
-#quickPreview .warn{color:var(--warning)}
-#quickPreview .err{color:var(--error)}
 .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .swrow{display:inline-flex;align-items:center;gap:9px;height:36px;padding:0 12px 0 8px;border-radius:10px;font-size:12.5px;color:var(--on-var);flex:none}
 .sw{width:44px;height:26px;border-radius:13px;background:var(--s3);border:2px solid var(--outline);position:relative;transition:.2s var(--ease);flex:none}
@@ -637,8 +619,6 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
   #snackbar{left:16px;right:16px;bottom:92px;max-width:none}
   .bulkbar{bottom:92px}
   #statusInfo{display:none}
-  .quick kbd{display:none}
-  #quickInput{font-size:13px}
   .help-cols{grid-template-columns:1fr}
   .plan-grid{grid-template-columns:1fr}
   .plan-grid.list .plan-card{grid-template-columns:auto minmax(0,1fr) auto;gap:12px}
@@ -832,7 +812,7 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
       <div class="side-foot">
         <button class="st" id="footBatch"><i data-ic="repeat"></i>批量应用到多天</button>
         <button class="st" id="footRange"><i data-ic="event"></i>设置计划周期</button>
-        <button class="st" id="footHelp"><i data-ic="keyboard"></i>快速写入语法与快捷键</button>
+        <button class="st" id="footHelp"><i data-ic="keyboard"></i>操作说明与快捷键</button>
         <div class="side-note">纵轴日期 · 横轴时间。日期不限年份（0001–9999），单周期最长 731 天。数据仅保存在本机浏览器。</div>
       </div>
     </aside>
@@ -840,13 +820,6 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
 
     <main id="main">
       <div id="toolbar">
-        <div class="quick" id="quickBar">
-          <span class="spark"><i data-ic="sparkle"></i></span>
-          <input id="quickInput" type="text" placeholder="快速写入：20270101 1:00-9:00 产品评审会　｜　重复：… 每工作日 至20270320" autocomplete="off" aria-label="快速写入日程">
-          <kbd>⏎</kbd>
-          <button id="btnQuick" class="st">写入</button>
-        </div>
-        <div id="quickPreview"></div>
         <div class="controls">
           <div class="seg" id="spanSeg" role="group" aria-label="计划跨度">
             <button data-span="2w" class="st">2周</button>
@@ -907,7 +880,7 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
   <button id="miImport"><i data-ic="upload"></i>导入备份（.json）</button>
   <div class="sep"></div>
   <button id="miTheme"><i data-ic="auto"></i><span id="miThemeLabel">主题：跟随系统</span></button>
-  <button id="miHelp"><i data-ic="keyboard"></i>快速写入语法与快捷键</button>
+  <button id="miHelp"><i data-ic="keyboard"></i>操作说明与快捷键</button>
   <div class="sep"></div>
   <button id="miClear" class="danger"><i data-ic="delete"></i>清空本计划日程…</button>
   <button id="miDeletePlan" class="danger"><i data-ic="delete"></i>删除本计划…</button>
@@ -929,7 +902,7 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
   <button id="lmJsonAll"><i data-ic="download"></i>备份全部计划（.json）</button>
   <button id="lmImport"><i data-ic="upload"></i>导入备份（.json）</button>
   <div class="sep"></div>
-  <button id="lmHelp"><i data-ic="keyboard"></i>快速写入语法与快捷键</button>
+  <button id="lmHelp"><i data-ic="keyboard"></i>操作说明与快捷键</button>
 </div>
 
 <div class="menu" id="cardMenu" role="menu">
@@ -1087,19 +1060,18 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
   <div class="dlg-scrim"></div>
   <div class="dlg-panel"><button class="ib st dlg-x" id="dlgHelpClose"><i data-ic="close"></i></button><div class="dlg-scroll">
     
-    <h2>快速写入与快捷键</h2>
+    <h2>操作说明与快捷键</h2>
     <p class="sub">纵轴日期、横轴时间，一个周期最长 731 天，日期支持任意年份（0001–9999）。</p>
     <div class="help-cols">
       <div>
-        <h3>快速写入语法</h3>
-        <div id="helpExamples">
-          <button class="syn st" data-q="20270101 1:00-9:00 产品评审会"><code>20270101 1:00-9:00 产品评审会</code><span>紧凑日期 + 时段，自动识别为「会议」</span></button>
-          <button class="syn st" data-q="2027-01-04 9:00-9:30 每日站会 每工作日 至2027-03-31"><code>… 9:00-9:30 每日站会 每工作日 至2027-03-31</code><span>重复写入：一次铺满所有工作日</span></button>
-          <button class="syn st" data-q="2027-01-02 10:00-12:00 周末阅读 每周末 至20270320"><code>… 10:00-12:00 周末阅读 每周末 至20270320</code><span>只落到周六周日</span></button>
-          <button class="syn st" data-q="2027-01-04 19:00-20:00 健身 每周一三五 至2027-02-28"><code>… 19:00-20:00 健身 每周一三五 至2027-02-28</code><span>自定义周几 + 结束日期</span></button>
-          <button class="syn st" data-q="明天 7点半-8点半 晨跑"><code>明天 7点半-8点半 晨跑</code><span>相对日期 + 中文时间</span></button>
-          <button class="syn st" data-q="周五 20:00-22:00 电影之夜 #黄色"><code>周五 20:00-22:00 电影之夜 #黄色</code><span>#颜色 指定颜色</span></button>
-        </div>
+        <h3>创建与编辑</h3>
+        <div class="krow"><span>在任意一行空白处横向拖拽 → 画出时段</span></div>
+        <div class="krow"><span>双击空白 → 快速建 1 小时</span></div>
+        <div class="krow"><span>触屏：长按空白 0.3 秒后拖动</span></div>
+        <div class="krow"><span>拖动色块 → 改时间 / 跨行改日期</span></div>
+        <div class="krow"><span>拖动色块右边缘 → 调整时长</span></div>
+        <div class="krow"><span>点击色块 → 详情里改标题、分类、备注</span></div>
+        <div class="krow"><span>「新建日程」按钮或 <kbd>N</kbd> 也可创建</span></div>
         <h3 style="margin-top:16px">批量应用</h3>
         <div class="krow"><span>工具条「批量应用」或按 <kbd>B</kbd></span></div>
         <div class="krow"><span>日程详情底部「统一到多天」</span></div>
@@ -1321,15 +1293,6 @@ const GMT=(()=>{const o=-new Date().getTimezoneOffset()/60;return 'GMT'+(o>=0?'+
 let TODAY=fmtD(new Date());
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 const relTime=t=>{const d=Date.now()-t;if(d<60000)return'刚刚';if(d<3600000)return Math.floor(d/60000)+' 分钟前';if(d<86400000)return Math.floor(d/3600000)+' 小时前';if(d<7*86400000)return Math.floor(d/86400000)+' 天前';const x=new Date(t);return `${x.getFullYear()}.${pad(x.getMonth()+1)}.${pad(x.getDate())}`};
-function parseDateToken(t){
-  let m=String(t).match(/^(\d{4})[-/年.](\d{1,2})[-/月.](\d{1,2})日?$/);
-  if(m)return validYMD(+m[1],+m[2],+m[3])?fmtD(mkDate(+m[1],+m[2],+m[3])):null;
-  m=String(t).match(/^(\d{4})(\d{2})(\d{2})$/);
-  if(m)return validYMD(+m[1],+m[2],+m[3])?fmtD(mkDate(+m[1],+m[2],+m[3])):null;
-  m=String(t).match(/^(\d{1,2})月(\d{1,2})日?$/);
-  if(m){const y=new Date().getFullYear();return validYMD(y,+m[1],+m[2])?fmtD(mkDate(y,+m[1],+m[2])):null}
-  return null;
-}
 function daysByRule(start,end,rule,wd,picks){
   if(!isDateStr(start)||!isDateStr(end))return{error:'请填写有效的起始与结束日期'};
   const s=parseD(start),e=parseD(end);
@@ -1494,7 +1457,7 @@ function enterPlanner(p){
   const c=PCOLORS[p.color];
   el('planChip').querySelector('.dot').style.background=`linear-gradient(135deg,${c.c1},${c.c2})`;
   el('planChip').querySelector('b').textContent=p.name;
-  previewQuick();render({animate:true});
+  render({animate:true});
   requestAnimationFrame(()=>{if(!scrollToDate(TODAY,false))scrollToTop();measureRuler();positionNow()});
   updateTopbarH();closeSide();
 }
@@ -1909,111 +1872,6 @@ function render(opts={}){
   syncControls();updateTitle();renderTimeline(opts);
   renderCalendar();renderCats();renderChips();renderList();renderStats();renderBulk();renderStatus();syncSheet();
   persist();
-}
-function detectCat(t){
-  const rules=[['urgent',/急|截止|ddl|deadline|重要|发布/i],['meeting',/会|评审|面试|对齐|沟通|站会|面谈|复盘|1v1/i],['rest',/睡|休息|小憩|午觉|冥想|放松|补觉|放空/],['sport',/跑|健身|球|瑜伽|游泳|骑行|运动|徒步|拉伸/],['study',/学|课|读|复习|题|作业|论文|听力|单词/],['life',/吃|餐|饭|聚|火锅|咖啡|买|购|电影|约|家|派对|倒计时|局|牙医|千禧/],['work',/写|开发|代码|设计|方案|项目|工作|周报|规划|整理|冲刺|打磨/]];
-  for(const[k,re]of rules)if(re.test(t))return k;
-  return'other';
-}
-function extractRecurrence(s){
-  const kw=s.match(/每(工作日|周末|天|日|周[一二三四五六日天、,，]+)/);
-  const endM=s.match(/(?:至|到|截至|直到)\s*(\d{4}[-/年.]\d{1,2}[-/月.]\d{1,2}日?|\d{8}|\d{1,2}月\d{1,2}日?)/);
-  let bare=null;
-  if(!kw)bare=s.match(/(^|\s)(工作日|周末)(?=\s|$)/);
-  if(!kw&&!(bare&&endM))return null;
-  if(!endM)return{error:'重复写入必须指定结束日期，例如：… 每工作日 至20270320'};
-  const end=parseDateToken(endM[1]);
-  if(!end)return{error:'结束日期无效'};
-  let rule='all',wd=[];
-  const token=kw?kw[1]:bare[2];
-  if(token==='工作日')rule='work';
-  else if(token==='周末')rule='weekend';
-  else if(token==='天'||token==='日')rule='all';
-  else{
-    rule='custom';
-    wd=[...new Set([...token.replace(/^周/,'')].filter(c=>WDMAP[c]!==undefined).map(c=>WDMAP[c]))];
-    if(!wd.length)return{error:'无法识别周几，例如：每周一三五'};
-  }
-  let rest=s;
-  if(kw)rest=rest.replace(kw[0],' ');
-  if(bare)rest=rest.replace(bare[0],' ');
-  rest=rest.replace(endM[0],' ');
-  const ruleName=rule==='work'?'工作日':rule==='weekend'?'周末':rule==='all'?'每天':'周'+wd.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(g=>WDS[(g+6)%7]).join('');
-  return{rule,wd,end,rest,ruleName};
-}
-function parseQuick(raw){
-  let s=raw.trim().replace(/：/g,':').replace(/[－—–~～]/g,'-');
-  if(!s)return{ok:false,empty:true};
-  const rec=extractRecurrence(s);
-  if(rec&&rec.error)return{ok:false,err:rec.error};
-  if(rec)s=rec.rest;
-  s=s.replace(/(\d{1,2})点半/g,'$1:30').replace(/(\d{1,2})点(?=[-0-9\s]|$)/g,'$1:00');
-  let date=null,start=null,end=null,cat=null,warn='';
-  let m=s.match(/#(蓝色|靛蓝|紫色|绿色|黄色|青色|红色|灰色|会议|工作|学习|运动|生活|休息|重要|其他)/);
-  if(m){cat=CAT_BY_NAME[m[1]];s=s.replace(m[0],' ')}
-  const mk=(y,mo,da)=>validYMD(y,mo,da)?fmtD(mkDate(y,mo,da)):null;
-  if(m=s.match(/(^|[^\d])(\d{4})[-/年.](\d{1,2})[-/月.](\d{1,2})日?(?!\d)/)){date=mk(+m[2],+m[3],+m[4]);s=s.replace(m[0],m[1]||' ');if(!date)return{ok:false,err:'日期无效（年份 0001–9999）'}}
-  else if(m=s.match(/(^|\s)(\d{4})(\d{2})(\d{2})(?=\s|$)/)){date=mk(+m[2],+m[3],+m[4]);s=s.replace(m[0],m[1]||' ');if(!date)return{ok:false,err:'日期无效（年份 0001–9999）'}}
-  else if(m=s.match(/(\d{1,2})月(\d{1,2})日?/)){date=mk(new Date().getFullYear(),+m[1],+m[2]);s=s.replace(m[0],' ');if(!date)return{ok:false,err:'日期无效'}}
-  else if(m=s.match(/(下|上|本|这)?(?:周|星期|礼拜)([一二三四五六日天])/)){
-    let d=addDays(mondayOf(new Date()),WDMAP[m[2]]);
-    if(m[1]==='下')d=addDays(d,7);else if(m[1]==='上')d=addDays(d,-7);else if(fmtD(d)<TODAY)d=addDays(d,7);
-    date=fmtD(d);s=s.replace(m[0],' ');
-  }else if(m=s.match(/(大后天|后天|明天|今天|今日)/)){date=fmtD(addDays(new Date(),{今天:0,今日:0,明天:1,后天:2,大后天:3}[m[1]]));s=s.replace(m[0],' ')}
-  if(m=s.match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/)){start=+m[1]*60+ +m[2];end=+m[3]*60+ +m[4];s=s.replace(m[0],' ')}
-  else if(m=s.match(/(\d{1,2}):(\d{2})/)){start=+m[1]*60+ +m[2];end=start+60;s=s.replace(m[0],' ');warn='未写结束时间，按 1 小时处理'}
-  if(start!==null){
-    if(start<0||start>1439)return{ok:false,err:'开始时间需在 0:00–23:59 之间'};
-    if(end>1440)return{ok:false,err:'结束时间最多 24:00'};
-    if(end<start){end=1440;warn='结束早于开始，已延伸至 24:00（跨天请拆分两天）'}
-    else if(end===start){end=Math.min(1440,start+60);warn='时长为 0，已按 1 小时处理'}
-  }
-  const title=s.replace(/\s+/g,' ').trim();
-  cat=cat||detectCat(title);
-  const res={ok:true,date:date||TODAY,start:start??540,end:end??600,cat,title:title||CATS[cat].n,warn};
-  if(rec){
-    const r=daysByRule(res.date,rec.end,rec.rule,rec.wd,new Set());
-    if(r.error)return{ok:false,err:r.error};
-    if(!r.list.length)return{ok:false,err:'该规则与日期范围内没有匹配的日子'};
-    if(r.list.length>MAX_OPS)return{ok:false,err:`将写入 ${r.list.length} 项，超过单次上限 ${MAX_OPS}`};
-    res.rec={rule:rec.rule,wd:rec.wd,end:rec.end,ruleName:rec.ruleName,days:r.list};
-  }
-  return res;
-}
-function previewQuick(){
-  const raw=el('quickInput').value,pv=el('quickPreview');
-  if(!raw.trim()){pv.innerHTML='<span>20270101 1:00-9:00 标题　｜　重复：… 每工作日 至20270320 · 每周末 至… · 每周一三五 至…</span>';return}
-  const p=parseQuick(raw);
-  if(!p.ok){pv.innerHTML=`<span class="err">${esc(p.err||'无法解析')} — 格式：日期 开始-结束 标题</span>`;return}
-  const d=parseD(p.date);
-  let html=`<span class="pv"><span class="dot" style="background:${pal(p.cat).a}"></span><b>${esc(p.title)}</b><span class="num">${p.date} ${WD[d.getDay()]} · ${min2str(p.start)}–${min2str(p.end)} · ${fmtDur(p.end-p.start)}</span><span>${CATS[p.cat].n}</span></span>`;
-  if(p.rec)html+=`<span class="rep">${ic('repeat')}每${p.rec.ruleName} · 至 ${p.rec.end} · 共 ${p.rec.days.length} 天</span>`;
-  if(p.warn)html+=`<span class="warn">⚠ ${esc(p.warn)}</span>`;
-  pv.innerHTML=html;
-}
-function commitQuick(){
-  if(!plan)return;
-  const input=el('quickInput'),p=parseQuick(input.value);
-  if(!p.ok){if(p.empty){snack('先输入内容，例如：20270101 1:00-9:00 产品评审会');input.focus();return}snack(p.err||'无法解析，请检查格式');return}
-  pushHistory();
-  const dates=p.rec?p.rec.days:[p.date];
-  const made=[];
-  dates.forEach(ds=>{
-    const e={id:uid(),title:p.title,date:ds,start:p.start,end:p.end,cat:p.cat,note:'',createdAt:Date.now()};
-    plan.events.push(e);made.push(e);
-  });
-  if(plan.catVis[p.cat]===false)plan.catVis[p.cat]=true;
-  let extended=false;
-  dates.forEach(ds=>{if(ensureRange(ds))extended=true});
-  const d=parseD(dates[0]);calMonth=mkDate(d.getFullYear(),d.getMonth()+1,1);
-  input.value='';previewQuick();
-  const bar=el('quickBar');bar.classList.remove('zap');void bar.offsetWidth;bar.classList.add('zap');
-  render();flashEvt(made[0].id);scrollToDate(dates[0]);
-  const msg=p.rec
-    ?`已按「每${p.rec.ruleName}」写入 ${made.length} 天 · 至 ${p.rec.end}${extended?' · 周期已扩展':''}`
-    :`已写入「${p.title}」 · ${p.date} ${min2str(p.start)}–${min2str(p.end)}${extended?' · 周期已扩展':''}`;
-  snack(msg,{label:'撤销',fn:undo});
-  input.focus();
 }
 function fillTimeOptions(){
   const e=getEvt(sheetId);if(!e)return;
@@ -2735,9 +2593,6 @@ function bind(){
     if(e.key==='Escape'){search='';e.target.value='';render();e.target.blur()}
   });
   on('searchClear','click',()=>{search='';el('searchInput').value='';render()});
-  on('quickInput','input',previewQuick);
-  on('quickInput','keydown',e=>{if(e.key==='Enter')commitQuick();if(e.key==='Escape'){e.target.value='';previewQuick();e.target.blur()}});
-  on('btnQuick','click',commitQuick);
   $$('#spanSeg button').forEach(b=>b.addEventListener('click',()=>{
     plan.view.span=b.dataset.span;plan.view.end=computeEnd(plan.view);
     render({animate:true});scrollToTop();
@@ -2785,12 +2640,6 @@ function bind(){
   on('footHelp','click',()=>{closeSide();openDlg('dlgHelp')});
   on('statusKeys','click',()=>openDlg('dlgHelp'));
   on('dlgHelpClose','click',closeDlg);on('dlgHelpOk','click',closeDlg);
-  el('helpExamples').addEventListener('click',e=>{
-    const b=e.target.closest('.syn');if(!b)return;
-    closeDlg();
-    if(!plan){createPlan();setTimeout(()=>{el('quickInput').value=b.dataset.q;previewQuick();el('quickInput').focus()},200);return}
-    el('quickInput').value=b.dataset.q;previewQuick();el('quickInput').focus();
-  });
   $$('.dlg').forEach(d=>d.querySelector('.dlg-scrim').addEventListener('click',closeDlg));
   on('btnMore','click',e=>{e.stopPropagation();closeMenus();el('moreMenuHead').textContent=plan?plan.name:'本计划';placeMenu('moreMenu',e.currentTarget)});
   on('miWord','click',()=>{closeMenus();exportWord()});
@@ -3234,7 +3083,7 @@ async function exportPDF(target){
 $$('[data-ic]').forEach(n=>{n.innerHTML=ic(n.dataset.ic)});
 app.sort=app.sort||'time';
 applyTheme(false);
-bind();previewQuick();
+bind();
 if(!location.hash)history.replaceState(null,'','#/library');
 route();
 updateTopbarH();
