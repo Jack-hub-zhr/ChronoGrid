@@ -503,6 +503,16 @@ body.sheet-open #sheetScrim{opacity:1;pointer-events:auto}
 .wd-row{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
 .wd-row button{width:46px;height:34px;border-radius:10px;border:1px solid var(--outline-var);font-size:12.5px;color:var(--on-var)}
 .wd-row button.on{background:var(--sec-c);border-color:transparent;color:var(--on-sec-c);font-weight:600}
+.bt-parity{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--outline-var);border-radius:14px;background:var(--s1)}
+.bt-parity.act{border-color:var(--primary)}
+.bt-parity .cl{font-size:12px;color:var(--on-dim);white-space:nowrap;font-weight:500}
+.bt-parity .seg{height:32px;background:var(--s0)}
+.bt-parity .seg button{padding:0 13px;font-size:12.5px}
+.bt-parity .bt-note{margin:0;flex:1;min-width:150px}
+.bt-row .pz{font-size:10px;padding:1px 6px;border-radius:6px;background:var(--primary-c);color:var(--on-primary-c);flex:none;font-weight:600}
+#btCal .cal-d.dimpar{opacity:.3}
+@media (max-width:760px){.bt-parity{padding:10px}.bt-parity .bt-note{min-width:100%;flex:none}}
+@media (pointer:coarse){.bt-parity .seg{height:38px}.bt-parity .seg button{padding:0 15px}}
 .bt-opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .bt-plans{margin-top:14px}
 .bt-summary{background:var(--s1);border-radius:12px;padding:12px 14px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
@@ -1005,6 +1015,15 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
         <button data-rule="pick" class="st">手动挑日</button>
       </div>
       <div class="wd-row" id="btWdRow" hidden></div>
+      <div class="bt-parity" id="btParityWrap">
+        <span class="cl">日期单双</span>
+        <div class="seg" id="btParity" role="group" aria-label="日期单双筛选">
+          <button data-parity="all" class="st on" type="button">不限</button>
+          <button data-parity="odd" class="st" type="button">单数天</button>
+          <button data-parity="even" class="st" type="button">双数天</button>
+        </div>
+        <span class="bt-note" id="btParityHint"></span>
+      </div>
       <div class="two" style="margin-top:14px">
         <div><span class="flabel">起始日期</span><div class="sfield"><input type="date" id="btStart" min="0001-01-01" max="9999-12-31"></div></div>
         <div><span class="flabel">结束日期（必填）</span><div class="sfield"><input type="date" id="btEnd" min="0001-01-01" max="9999-12-31" data-autofocus></div></div>
@@ -1077,6 +1096,7 @@ body.selecting #fab,body.sheet-open #fab{display:none!important}
         <div class="krow"><span>日程详情底部「统一到多天」</span></div>
         <div class="krow"><span>多选后「应用到多天」</span></div>
         <div class="krow"><span>规则：工作日 / 周末 / 每天 / 按周几 / 手动挑日</span></div>
+        <div class="krow"><span>日期单双：不限 / 单数天（1、3、5…号）/ 双数天，与规则叠加</span></div>
       </div>
       <div>
         <h3>快捷键</h3>
@@ -1293,23 +1313,33 @@ const GMT=(()=>{const o=-new Date().getTimezoneOffset()/60;return 'GMT'+(o>=0?'+
 let TODAY=fmtD(new Date());
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 const relTime=t=>{const d=Date.now()-t;if(d<60000)return'刚刚';if(d<3600000)return Math.floor(d/60000)+' 分钟前';if(d<86400000)return Math.floor(d/3600000)+' 小时前';if(d<7*86400000)return Math.floor(d/86400000)+' 天前';const x=new Date(t);return `${x.getFullYear()}.${pad(x.getMonth()+1)}.${pad(x.getDate())}`};
-function daysByRule(start,end,rule,wd,picks){
+const PARITY_NAME={all:'不限',odd:'单数天',even:'双数天'};
+const parityHit=(d,par)=>par==='odd'?d.getDate()%2===1:par==='even'?d.getDate()%2===0:true;
+function daysByRule(start,end,rule,wd,picks,parity){
   if(!isDateStr(start)||!isDateStr(end))return{error:'请填写有效的起始与结束日期'};
   const s=parseD(start),e=parseD(end);
   if(e<s)return{error:'结束日期不能早于起始日期'};
   const n=dayDiff(s,e)+1;
   if(n>MAX_DAYS)return{error:`区间过长（${n} 天），单次最多 ${MAX_DAYS} 天`};
-  const out=[];
+  const par=parity||'all';
+  const out=[];let base=0;
   if(rule==='pick'){
-    for(let i=0;i<n;i++){const ds=fmtD(addDays(s,i));if(picks.has(ds))out.push(ds)}
-    return{list:out,total:n};
+    for(let i=0;i<n;i++){
+      const d=addDays(s,i);
+      if(!picks.has(fmtD(d)))continue;
+      base++;
+      if(parityHit(d,par))out.push(fmtD(d));
+    }
+    return{list:out,total:n,base};
   }
   for(let i=0;i<n;i++){
     const d=addDays(s,i),g=d.getDay();
     const ok=rule==='all'||(rule==='work'&&g>=1&&g<=5)||(rule==='weekend'&&(g===0||g===6))||(rule==='custom'&&wd.includes(g));
-    if(ok)out.push(fmtD(d));
+    if(!ok)continue;
+    base++;
+    if(parityHit(d,par))out.push(fmtD(d));
   }
-  return{list:out,total:n};
+  return{list:out,total:n,base};
 }
 const allCats=()=>Object.fromEntries(CAT_KEYS.map(k=>[k,true]));
 const defView=()=>{const s=mondayOf(new Date());return{start:fmtD(s),span:'3m',end:fmtD(addDays(addMonths(s,3),-1)),laneH:28,fit:true,hourW:56,snap:15,range:'all',weekend:true,now:true}};
@@ -1937,7 +1967,7 @@ function newEventSmart(){
   createAt(date,start,Math.min(start+60,h1*60));
   scrollToDate(date);
 }
-let bt={srcMode:'one',eventId:null,day:TODAY,rule:'work',wd:[1,2,3,4,5],picks:new Set(),
+let bt={srcMode:'one',eventId:null,day:TODAY,rule:'work',wd:[1,2,3,4,5],picks:new Set(),parity:'all',
   start:'',end:'',conflict:'skip',cat:'',inclSrc:false,plans:new Set(),cal:null,selIds:[]};
 function btSources(){
   if(!plan)return[];
@@ -1948,12 +1978,18 @@ function btSources(){
 function btTargetPlans(){return app.plans.filter(p=>bt.plans.has(p.id))}
 function btCompute(){
   const srcs=btSources();
-  const r=daysByRule(bt.start,bt.end,bt.rule,bt.wd,bt.picks);
+  const r=daysByRule(bt.start,bt.end,bt.rule,bt.wd,bt.picks,bt.parity);
   const plans=btTargetPlans();
-  const out={srcs,plans,days:[],rows:[],add:0,skip:0,rep:0,min:0,error:r.error||null,ops:0};
+  const out={srcs,plans,days:[],rows:[],add:0,skip:0,rep:0,min:0,error:r.error||null,ops:0,base:r.base||0};
   if(r.error)return out;
   if(!srcs.length){out.error='请先选择要复制的日程';return out}
   if(!plans.length){out.error='请至少选择一个目标计划';return out}
+  if(!r.list.length){
+    out.error=bt.parity!=='all'&&r.base
+      ? `规则内有 ${r.base} 天，但没有${PARITY_NAME[bt.parity]}（按日号奇偶）—— 试试放宽区间或改为「不限」`
+      : '当前规则在这个区间内没有匹配的日子';
+    return out;
+  }
   const srcDates=new Set(srcs.map(s=>s.date));
   let ops=0;
   r.list.forEach(ds=>{
@@ -1988,12 +2024,13 @@ function btRenderCal(){
     const cls=['cal-d','st'];
     if(d.getMonth()!==c.getMonth())cls.push('spill');
     if(hasRange&&(ds<bt.start||ds>bt.end))cls.push('out');
+    else if(bt.parity!=='all'&&!parityHit(d,bt.parity))cls.push('dimpar');
     if(bt.picks.has(ds))cls.push('picked');
     if(ds===TODAY)cls.push('today');
     html+=`<button class="${cls.join(' ')}" data-date="${ds}">${d.getDate()}</button>`;
   }
   el('btCal').innerHTML=html;
-  el('btPickCount').textContent=bt.picks.size;
+  el('btPickCount').textContent=[...bt.picks].filter(ds=>(!hasRange||(ds>=bt.start&&ds<=bt.end))&&parityHit(parseD(ds),bt.parity)).length;
 }
 function btUpdate(){
   if(!plan)return;
@@ -2013,6 +2050,13 @@ function btUpdate(){
   $$('#btRule button').forEach(b=>b.classList.toggle('on',b.dataset.rule===bt.rule));
   el('btWdRow').hidden=bt.rule!=='custom';
   el('btWdRow').innerHTML=[1,2,3,4,5,6,0].map(g=>`<button class="st${bt.wd.includes(g)?' on':''}" data-wd="${g}">周${WDS[(g+6)%7]}</button>`).join('');
+  $$('#btParity button').forEach(b=>{const on=b.dataset.parity===bt.parity;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  el('btParityWrap').classList.toggle('act',bt.parity!=='all');
+  const rr=daysByRule(bt.start,bt.end,bt.rule,bt.wd,bt.picks,bt.parity);
+  el('btParityHint').innerHTML=rr.error?'<span>先设置有效的起止日期</span>'
+    :bt.parity==='all'
+      ? `按日号奇偶再筛一层，与上方规则叠加 · 当前命中 <b>${rr.list.length}</b> 天`
+      : `${bt.parity==='odd'?'每月 1、3、5… 号':'每月 2、4、6… 号'} · 规则内 ${rr.base} 天 → 命中 <b>${rr.list.length}</b> 天`;
   el('btStart').value=bt.start;el('btEnd').value=bt.end;
   el('btPickWrap').hidden=bt.rule!=='pick';
   if(bt.rule==='pick')btRenderCal();
@@ -2031,7 +2075,7 @@ function btUpdate(){
     el('btApply').disabled=true;el('btApplyLabel').textContent='应用';
     return;
   }
-  const ruleName=bt.rule==='work'?'工作日':bt.rule==='weekend'?'周末':bt.rule==='all'?'每天':bt.rule==='pick'?'手动挑日':'周'+bt.wd.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(g=>WDS[(g+6)%7]).join('');
+  const ruleName=(bt.rule==='work'?'工作日':bt.rule==='weekend'?'周末':bt.rule==='all'?'每天':bt.rule==='pick'?'手动挑日':'周'+bt.wd.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(g=>WDS[(g+6)%7]).join(''))+(bt.parity==='all'?'':' · '+PARITY_NAME[bt.parity]);
   sum.innerHTML=`<span>规则 <b>${ruleName}</b></span><span>目标 <b class="num">${r.days.length}</b> 天</span><span>新增 <b class="num">${r.add}</b> 项</span>`
     +(r.skip?`<span>跳过 <span class="num">${r.skip}</span></span>`:'')
     +(r.rep?`<span class="warn">替换 <span class="num">${r.rep}</span> 项</span>`:'')
@@ -2043,7 +2087,8 @@ function btUpdate(){
     const d=parseD(x.ds);
     const dots=srcs.slice(0,6).map(s=>`<i style="background:${pal(bt.cat||s.cat).a}"></i>`).join('');
     const tag=x.src&&!bt.inclSrc?'源日期 · 跳过':x.add?`新增 ${x.add}${x.rep?` · 替换 ${x.rep}`:''}${x.skip?` · 跳过 ${x.skip}`:''}`:`跳过 ${x.skip}`;
-    return `<div class="bt-row${x.add?'':' skip'}"><span class="d num">${x.ds}</span><span class="w">${WD[d.getDay()]}</span><span class="dots">${dots}</span><span class="tag">${tag}</span></div>`;
+    const pz=bt.parity==='all'?'':`<span class="pz">${d.getDate()%2?'单':'双'}</span>`;
+    return `<div class="bt-row${x.add?'':' skip'}"><span class="d num">${x.ds}</span><span class="w">${WD[d.getDay()]}</span>${pz}<span class="dots">${dots}</span><span class="tag">${tag}</span></div>`;
   }).join('')+(r.rows.length>150?`<div class="bt-row more">仅预览前 150 天，共 ${r.rows.length} 天</div>`:'');
   el('btApply').disabled=!r.add;
   el('btApplyLabel').textContent=r.add?`应用到 ${r.days.length} 天`:'应用';
@@ -2063,7 +2108,7 @@ function openBatch(opts={}){
   el('btCat').innerHTML='<option value="">跟随源日程</option>'+CAT_KEYS.map(k=>`<option value="${k}">统一为「${CATS[k].n}」</option>`).join('');
   const src=getEvt(bt.eventId)||sorted[0];
   bt.day=src.date;
-  bt.rule='work';bt.wd=[1,2,3,4,5];bt.picks=new Set();
+  bt.rule='work';bt.wd=[1,2,3,4,5];bt.picks=new Set();bt.parity='all';
   bt.conflict='skip';bt.cat='';bt.inclSrc=false;
   bt.plans=new Set([plan.id]);
   const base=opts.useSel&&bt.selIds.length?getEvt(bt.selIds[0]):src;
@@ -2111,7 +2156,7 @@ function applyBatch(){
   render({animate:true});
   if(firstDate)scrollToDate(firstDate);
   if(firstId)flashEvt(firstId);
-  const ruleName=bt.rule==='work'?'工作日':bt.rule==='weekend'?'周末':bt.rule==='all'?'每天':bt.rule==='pick'?'手动挑日':'自定义周几';
+  const ruleName=(bt.rule==='work'?'工作日':bt.rule==='weekend'?'周末':bt.rule==='all'?'每天':bt.rule==='pick'?'手动挑日':'自定义周几')+(bt.parity==='all'?'':' · '+PARITY_NAME[bt.parity]);
   snack(`已按「${ruleName}」统一 ${r.days.length} 天 · 新增 ${r.add} 项${r.rep?` · 替换 ${r.rep} 项`:''}`,{label:'撤销',fn:()=>{
     before.forEach(b=>{const p=app.plans.find(x=>x.id===b.id);if(p){p.events=b.events;p.view=b.view}});
     persist();
@@ -2511,6 +2556,10 @@ function bind(){
     if(bt.rule==='weekend')bt.wd=[0,6];
     if(bt.rule==='pick'&&isDateStr(bt.start))bt.cal=mkDate(parseD(bt.start).getFullYear(),parseD(bt.start).getMonth()+1,1);
     btUpdate();
+  });
+  el('btParity').addEventListener('click',e=>{
+    const b=e.target.closest('[data-parity]');if(!b)return;
+    bt.parity=b.dataset.parity;btUpdate();
   });
   el('btWdRow').addEventListener('click',e=>{
     const b=e.target.closest('[data-wd]');if(!b)return;
