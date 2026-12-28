@@ -37,6 +37,13 @@ body.mq-dragging .tev{transition:none}
 #edCats .chip.off{opacity:.45}
 #edCats .chip .n{font-size:11px;color:var(--on-dim)}
 @media (max-width:760px){.ed-row .dt{width:88px}.ed-num{width:64px}}
+#dlgEdit .dlg-panel{display:flex;flex-direction:column;max-height:88dvh;overflow:hidden;padding:0}
+#dlgEdit .dlg-scroll{flex:1;min-height:0;overflow-y:auto;padding:22px 24px 10px;overscroll-behavior:contain}
+#dlgEdit .dlg-actions{flex:none;display:flex;justify-content:flex-end;gap:8px;margin:0;padding:14px 24px 18px;border-top:1px solid var(--hair-soft);background:var(--s2);position:relative;z-index:3}
+#dlgEdit .dlg-x{position:absolute;top:12px;right:12px;z-index:4}
+#dlgEdit h2{padding-right:44px}
+#dlgEdit .bt-list{overscroll-behavior:contain}
+@media (max-width:760px){#dlgEdit .dlg-scroll{padding:18px 16px 8px}#dlgEdit .dlg-actions{padding:12px 16px 16px}#dlgEdit .dlg-actions .btn{flex:1}}
 `;
   document.head.appendChild(style);
 
@@ -83,7 +90,7 @@ body.mq-dragging .tev{transition:none}
     if (on) {
       selectMode = true; document.body.classList.add('selecting');
       renderTimeline({}); renderBulk(); syncControls();
-      snack('圈选已开启 · 拖出橙框选中日程，按住 Shift 追加');
+      snack('圈选已开启 · 拖出红框选中日程，按住 Shift 追加');
     } else { endMQ(false); renderBulk(); }
   }
   function startMQ(e) {
@@ -175,6 +182,7 @@ body.mq-dragging .tev{transition:none}
 <div class="dlg-scrim"></div>
 <div class="dlg-panel" style="width:min(720px,100%)">
   <button class="ib st dlg-x" id="edClose" type="button" title="关闭">${svg(P.x)}</button>
+  <div class="dlg-scroll">
   <h2>批量改写</h2>
   <p class="sub">对圈选或多选中的日程统一调整<b>时间、颜色与内容</b>。先按颜色筛出要动的部分，改动实时预览，应用后可一键撤销。</p>
   <div class="bt-sec first">
@@ -248,6 +256,7 @@ body.mq-dragging .tev{transition:none}
     <div class="bt-h"><span class="bt-n">4</span>预览</div>
     <div class="bt-summary" id="edSummary"></div>
     <div class="bt-list" id="edList" style="max-height:230px"></div>
+  </div>
   </div>
   <div class="dlg-actions">
     <button class="btn btn-text st" id="edCancel" type="button">取消</button>
@@ -402,7 +411,7 @@ body.mq-dragging .tev{transition:none}
     const h = document.createElement('div');
     h.id = 'mqHelpRow';
     h.innerHTML = `<h3 style="margin-top:16px">圈选与批量改写</h3>
-      <div class="krow"><span>工具条「圈选」或按 <kbd>Q</kbd>，拖出橙框选中日程</span></div>
+      <div class="krow"><span>工具条「多选」或按 <kbd>Q</kbd>，拖出红框选中日程</span></div>
       <div class="krow"><span>按住 <kbd>Shift</kbd> 拖框可追加到已有选择</span></div>
       <div class="krow"><span>拖到边缘会自动连续滚动，松手才停</span></div>
       <div class="krow"><span>选中后点「批量改写」或按 <kbd>E</kbd>：按颜色筛选，统一改时间·颜色·内容</span></div>`;
