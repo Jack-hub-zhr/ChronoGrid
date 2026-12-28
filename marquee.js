@@ -5,16 +5,18 @@
 
   const style = document.createElement('style');
   style.textContent = `
-:root{--mq:#FF7A18;--mq-line:#FFA45C;--mq-soft:rgba(255,122,24,.15);--mq-ink:#2A1200}
+:root{--mq:#FF2D46;--mq-line:#FF7387;--mq-soft:rgba(255,45,70,.15);--mq-ink:#FFFFFF}
 body.mq-on #tlInner{cursor:crosshair;touch-action:none}
 body.mq-on .tev{cursor:crosshair}
-body.mq-on .tev.sel{outline:2px solid var(--mq);outline-offset:1px;box-shadow:0 0 0 3px rgba(255,122,24,.20)}
+body.mq-on .tev.sel{outline:2px solid var(--mq);outline-offset:1px;box-shadow:0 0 0 3px rgba(255,45,70,.20)}
 body.mq-dragging{cursor:crosshair!important;user-select:none;-webkit-user-select:none}
+body.mq-dragging #tlWrap,body.mq-dragging #tlInner{touch-action:none;overscroll-behavior:contain}
 body.mq-dragging .tev{transition:none}
-.mq-box{position:absolute;z-index:13;pointer-events:none;border:2px solid var(--mq);border-radius:7px;background:var(--mq-soft);box-shadow:0 8px 26px rgba(255,122,24,.20),0 0 0 1px rgba(0,0,0,.22) inset}
-.mq-box::before{content:'';position:absolute;inset:0;border-radius:5px;background-image:repeating-linear-gradient(45deg,rgba(255,122,24,.11) 0 9px,transparent 9px 18px)}
+.mq-box{position:absolute;z-index:13;pointer-events:none;border:1.5px solid var(--mq);border-radius:5px;background:var(--mq-soft);box-shadow:0 8px 26px rgba(255,45,70,.20),0 0 0 1px rgba(0,0,0,.22) inset}
+.mq-box::before{content:'';position:absolute;inset:0;border-radius:5px;background-image:repeating-linear-gradient(45deg,rgba(255,45,70,.11) 0 9px,transparent 9px 18px)}
 .mq-badge{position:absolute;top:-12px;left:-2px;background:var(--mq);color:var(--mq-ink);font-size:11px;font-weight:700;padding:2px 9px;border-radius:9px;box-shadow:var(--e2);white-space:nowrap;letter-spacing:.3px}
-#btnMarquee.on{background:rgba(255,122,24,.16);border-color:var(--mq);color:var(--mq-line)}
+#btnMarquee.on{background:rgba(255,45,70,.16);border-color:var(--mq);color:var(--mq-line)}
+#btnSelect.on{background:rgba(255,45,70,.16);border-color:var(--mq);color:var(--mq-line)}
 #bulkEdit{border-color:var(--mq);color:var(--mq-line)}
 #bulkEdit:disabled{border-color:var(--outline-var);color:var(--on-var)}
 .ed-row{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--hair-soft);font-size:12px}
@@ -56,7 +58,7 @@ body.mq-dragging .tev{transition:none}
   btnMQ.title = '圈选：拖出橙框批量选中 (Q)';
   btnMQ.innerHTML = svg(P.marquee) + '圈选';
   const anchorSel = el('btnSelect');
-  if (anchorSel && anchorSel.parentNode) anchorSel.insertAdjacentElement('afterend', btnMQ);
+  if (anchorSel && anchorSel.parentNode) { btnMQ.style.display = 'none'; anchorSel.title = '多选：按住拖出红框批量选中 (Q)'; }
 
   const btnED = document.createElement('button');
   btnED.id = 'bulkEdit'; btnED.type = 'button'; btnED.className = 'bbtn st'; btnED.disabled = true;
@@ -165,7 +167,7 @@ body.mq-dragging .tev{transition:none}
   const hostExit = window.exitSelect;
   window.exitSelect = function () { if (MQ) setMQ(false); endMQ(false); hostExit(); };
   const hostToggle = window.toggleSelectMode;
-  window.toggleSelectMode = function (f) { const v = (f === undefined || f === null) ? !selectMode : f; if (!v && MQ) setMQ(false); hostToggle(f); };
+  window.toggleSelectMode = function (f) { const v = (f === undefined || f === null) ? !selectMode : f; hostToggle(f); setMQ(v && planLive()); };
 
   const dlg = document.createElement('div');
   dlg.className = 'dlg'; dlg.id = 'dlgEdit'; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', '批量改写');
